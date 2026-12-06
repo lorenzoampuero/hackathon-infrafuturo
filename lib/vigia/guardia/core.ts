@@ -78,19 +78,36 @@ export function maskValue(value: unknown, salt: string, depth = 0): unknown {
   return value;
 }
 
-/** "2 RUT (Ley 21.719 (Chile), exposición futura desde 2027-10-15)". */
-export function describeHits(hits: Hit[], today: Date): string {
+/** "1 RUT, 1 CPF". */
+function whatOf(hits: Hit[]): string {
   const counts = new Map<string, number>();
   for (const h of hits) counts.set(h.kind, (counts.get(h.kind) ?? 0) + 1);
   const LABEL: Record<IdentifierKind, string> = {
     rut_cl: "RUT", cpf_br: "CPF", ssn_us: "SSN", dni_es: "DNI", nie_es: "NIE", card: "tarjeta(s)",
   };
-  const what = [...counts].map(([k, n]) => `${n} ${LABEL[k as IdentifierKind]}`).join(", ");
-  const laws = uniqueLaws(hits).map((id) => {
+  return [...counts].map(([k, n]) => `${n} ${LABEL[k as IdentifierKind]}`).join(", ");
+}
+
+/** "Ley 21.719 (Chile), exposición futura desde 2027-10-15; LGPD (Brasil)". */
+function lawsOf(hits: Hit[], today: Date): string {
+  return uniqueLaws(hits).map((id) => {
     const law = LAWS[id];
     return lawStatus(id, today) === "vigente" ? law.name : `${law.name}, exposición futura desde ${law.enforceableFrom}`;
-  });
-  return `${what} → ${laws.join("; ")}`;
+  }).join("; ");
+}
+
+/** "2 RUT → Ley 21.719 (Chile), exposición futura desde 2027-10-15". */
+export function describeHits(hits: Hit[], today: Date): string {
+  return `${whatOf(hits)} → ${lawsOf(hits, today)}`;
+}
+
+/** A dónde iba el dato: el host de la primera URL, o el servidor MCP. */
+export function destinationOf(tool: string | null, toolInput: unknown): string | null {
+  const mcp = /^mcp__(.+?)__/.exec(tool ?? "");
+  if (mcp) return mcp[1];
+  let text = "";
+  try { text = JSON.stringify(toolInput) ?? ""; } catch { /* sin destino */ }
+  return /https?:\/\/([^/\s"'?#:\\]+)/i.exec(text)?.[1] ?? null;
 }
 
 function isOutbound(category: ToolCategory, toolInput: unknown): boolean {
@@ -117,8 +134,10 @@ export function decide(input: HookInput, opts: { salt?: string; today?: Date } =
     const masked = maskIdentifiers(input.prompt ?? "", salt).text;
     return {
       ...base, action: "block_prompt", hits, laws: uniqueLaws(hits), maskedPrompt: masked,
-      message: `Vigía detuvo tu mensaje antes de que llegara al modelo: ${describeHits(hits, today)}.\n` +
-        `Versión segura para reenviar:\n${masked}`,
+      // Lo primero que se lee dice qué pasó; Claude Code corta las líneas largas.
+      message: `🛡 Vigía frenó tu mensaje: traía ${whatOf(hits)}. El modelo no lo vio.\n` +
+        `Aplica: ${lawsOf(hits, today)}.\n` +
+        `Para seguir, envía esta versión segura:\n${masked}`,
     };
   }
 
@@ -126,10 +145,11 @@ export function decide(input: HookInput, opts: { salt?: string; today?: Date } =
     const hits = scanValue(input.tool_input, "tool_input", salt);
     if (!hits.length) return none;
     if (isOutbound(category, input.tool_input)) {
+      const dest = destinationOf(tool, input.tool_input);
       return {
         ...base, action: "deny_tool", hits, laws: uniqueLaws(hits),
-        message: `Vigía bloqueó ${tool}: enviaría datos personales fuera del equipo (${describeHits(hits, today)}). ` +
-          `Usa datos enmascarados como [RUT·CL] o un ID interno.`,
+        message: `🛡 Vigía frenó el envío: ${whatOf(hits)} iba ${dest ? `a ${dest}` : "fuera del equipo"}. No salió nada. ` +
+          `Aplica: ${lawsOf(hits, today)}. Usa ${maskIdentifiers(JSON.stringify(input.tool_input), salt).text.match(/\[[^\]·]+·[^\]]+\]/)?.[0] ?? "la etiqueta enmascarada"} o un ID interno en vez del dato.`,
       };
     }
     return {

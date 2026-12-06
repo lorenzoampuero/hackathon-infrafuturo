@@ -79,8 +79,29 @@ describe("agente de fondo", () => {
     const r = await handleGuardia(ctx, w, rec("2026-12-06T10:02:00Z"));
     expect(r.issue).toBe("https://github.com/a/b/issues/9");
     expect(posted.labels).toEqual(["vigia"]);
-    expect(posted.body).toContain("<!-- vigia:anomalia-s1 -->");
+    expect(posted.body).toContain("<!-- vigia:sesion-s1 -->");
     const log = readFileSync(join(work, ".vigia", "agente.jsonl"), "utf8").trim().split("\n");
     expect(log).toHaveLength(3);
+  });
+
+  it("un envío frenado (deny_tool) abre issue al tiro, sin esperar la ráfaga; uno por sesión", async () => {
+    const work = mkdtempSync(join(tmpdir(), "vigia-agent-"));
+    const posts: any[] = [];
+    const f = (async (_url: string, init?: RequestInit) => {
+      if (init?.method === "GET") return new Response(JSON.stringify(posts.map((p, i) => ({ body: p.body, html_url: `https://github.com/a/b/issues/${i + 1}` }))));
+      posts.push(JSON.parse(String(init?.body)));
+      return new Response(JSON.stringify({ html_url: `https://github.com/a/b/issues/${posts.length}` }));
+    }) as typeof fetch;
+    // El modelo intenta bajarlo a "registrar": el piso de reglas lo mantiene en issue.
+    const ctx: AgentCtx = { work, providers: [fake({ accion: "registrar", prioridad: "baja", resumen: "nada", razon: "x" })], tokens: ["t"], issueRepo: "a/b", company: { name: "x" } as AgentCtx["company"], f };
+    const w = new AnomalyWatch();
+    const deny = { ...rec("2026-12-06T10:00:00Z", "deny_tool"), event: "PreToolUse", tool: "Bash", category: "shell" } as EvidenceRecord;
+    const r = await handleGuardia(ctx, w, deny);
+    expect(r).toMatchObject({ accion: "abrir_issue", issue: "https://github.com/a/b/issues/1", nuevo: true });
+    expect(posts[0].title).toContain("Bash");
+    expect(posts[0].body).toContain("<!-- vigia:sesion-s1 -->");
+    const again = await handleGuardia(ctx, w, { ...deny, ts: "2026-12-06T10:01:00Z" });
+    expect(again).toMatchObject({ nuevo: false });
+    expect(posts).toHaveLength(1);
   });
 });

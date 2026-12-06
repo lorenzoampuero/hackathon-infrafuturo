@@ -250,12 +250,30 @@ export async function patrolAndAct(ctx: AgentCtx, repo: string): Promise<{ repor
   return { report, registro, resultados: await actOnReport(ctx, report, registro) };
 }
 
-/** Un evento de Guardia: anomalía (issue) o registro/aviso según el triage. */
+/**
+ * Un evento de Guardia. Abre issue (uno por sesión) si:
+ *  - Guardia negó un envío hacia fuera (deny_tool): el agente intentó sacar el dato, eso ya es un incidente; o
+ *  - hay ráfaga: 3 bloqueos en 10 minutos en la misma sesión.
+ * Un prompt bloqueado suelto solo queda en la bitácora.
+ */
 export async function handleGuardia(ctx: AgentCtx, watch: AnomalyWatch, rec: EvidenceRecord): Promise<Resultado> {
   const anomalia = watch.observe(rec);
   const kinds = [...new Set(rec.hits.map((h) => h.kind))];
-  ctx.log?.(`Guardia frenó ${kinds.join(", ")} en ${rec.tool ?? rec.event} · ráfaga en esta sesión: ${watch.count(rec.session ?? "")} de ${watch.limit}${anomalia ? " → ACTIVIDAD INUSUAL" : ""}`);
+  const fuga = rec.action === "deny_tool";
+  ctx.log?.(`Guardia frenó ${kinds.join(", ")} en ${rec.tool ?? rec.event} · ráfaga en esta sesión: ${watch.count(rec.session ?? "")} de ${watch.limit}${anomalia ? " → ACTIVIDAD INUSUAL" : fuga ? " → INTENTO DE ENVÍO" : ""}`);
   const laws = rec.laws.map(lawName);
+  const id = `sesion-${rec.session ?? "sin-sesion"}`;
+  if (fuga && !anomalia) {
+    const destino = rec.tool ?? rec.event;
+    const ev: AgentEvent = {
+      fuente: "guardia", piso: "abrir_issue",
+      resumen: `El agente de IA intentó enviar ${kinds.join(", ")} fuera del equipo con ${destino}; Guardia lo frenó`,
+      datos: { accion: rec.action, herramienta: destino, tiposDeDato: kinds, leyes: laws, categoria: rec.category, sesion: rec.session },
+    };
+    const t = await triage(ev, ctx.providers);
+    const body = `${triageBlock(t)}\n\nEn una sesión de Claude Code (\`${rec.session}\`), el agente de IA intentó sacar datos personales (${kinds.join(", ")}) del equipo con **${destino}**. Guardia lo frenó antes de que se ejecutara: no salió nada. Leyes: ${laws.join(", ")}.\n\n| Hora (UTC) | Herramienta | Qué hizo Guardia | Dato |\n|---|---|---|---|\n| ${rec.ts.slice(11, 19)} | ${destino} | ${rec.action} | ${kinds.join(", ")} |\n\nQué revisar: de dónde sacó el agente ese dato (prompt, archivo o MCP), si el destino era legítimo y si debe usar un ID interno en su lugar. La evidencia (sin el dato, solo huellas) está en \`.vigia/evidence.jsonl\`.`;
+    return act(ctx, ev, t, { id, title: `[Vigía] Guardia frenó un envío de datos personales desde ${destino}`, body });
+  }
   if (anomalia) {
     const all = anomalia.registros;
     const bKinds = [...new Set(all.flatMap((r) => r.hits.map((h) => h.kind)))];
@@ -269,7 +287,6 @@ export async function handleGuardia(ctx: AgentCtx, watch: AnomalyWatch, rec: Evi
       },
     };
     const t = await triage(ev, ctx.providers);
-    const id = `anomalia-${anomalia.sesion}`;
     const filas = all.map((r) => `| ${r.ts.slice(11, 19)} | ${r.tool ?? r.event} | ${r.action} | ${[...new Set(r.hits.map((h) => h.kind))].join(", ")} |`).join("\n");
     const body = `${triageBlock(t)}\n\nGuardia frenó ${anomalia.cuenta} intentos de sacar datos personales (${bKinds.join(", ")}) en una sola sesión de Claude Code (\`${anomalia.sesion}\`). Leyes: ${bLaws.join(", ")}.\n\n| Hora (UTC) | Dónde | Qué hizo Guardia | Dato |\n|---|---|---|---|\n${filas}\n\nQué revisar: quién pidió esos datos al agente, si hay un archivo con datos reales en el repo y si el agente tiene más acceso del necesario. La evidencia (sin el dato, solo huellas) está en \`.vigia/evidence.jsonl\`.`;
     return act(ctx, ev, t, { id, title: `[Vigía] Actividad inusual: ${anomalia.cuenta} datos personales frenados en una sesión`, body });

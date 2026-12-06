@@ -60,14 +60,34 @@ El brief pide "herramientas o infra que otro equipo instale el lunes". Vigía se
 ## Estado
 
 - [x] Copia de los módulos de Fencia (compila, 77 tests pasan)
-- [x] Pieza 1: detector de identificadores por país (`lib/vigia/detect/identifiers.ts`, 10 tests)
-- [ ] Piezas nuevas 2 a 8
+- [x] Pieza 1: detector de identificadores por país (`lib/vigia/detect/identifiers.ts`)
+- [x] Pieza 2: Guardia (`lib/vigia/guardia/`), probada con eventos reales en formato de Claude Code
+- [ ] Probar Guardia dentro de Claude Code
+- [ ] Piezas nuevas 3 a 8
 
 ```powershell
 npm install
 npm run typecheck
 npm test
+npm run build
 ```
+
+## Guardia: cómo se usa
+
+```powershell
+node dist/vigia.mjs install C:\ruta\al\proyecto
+```
+
+Escribe los hooks en `.claude/settings.json` de ese proyecto, sin tocar la configuración global ni los hooks que ya existan. `uninstall` los quita y `evidence` resume lo registrado.
+
+| Qué pasa en Claude Code | Qué hace Guardia |
+|---|---|
+| Pegas un RUT en el chat | Bloquea el mensaje antes de que llegue al modelo y te da la versión enmascarada para reenviar |
+| El agente intenta enviar el dato fuera (`curl`, WebFetch, una herramienta MCP) | Niega la acción y le explica al agente por qué |
+| El agente escribe el dato en un archivo o un log | Te muestra la versión enmascarada y te pide confirmar. Nunca aprueba sola algo que tú tendrías que confirmar |
+| El agente lee un archivo con datos (un CSV de pacientes) | Le avisa que no los repita ni los copie a otros lados |
+
+Cada caso queda en `.vigia/evidence.jsonl` con el tipo de dato, el país, la ley y una huella con sal. Nunca guarda el valor. Si algo falla, el hook no bloquea el trabajo (falla abierto); con `VIGIA_DEBUG=1` muestra la causa.
 
 ## Fuentes que sostienen el problema
 

@@ -32,9 +32,16 @@ export function mistralChat(key: string, f: Fetch = fetch, model = env("MISTRAL_
         model, temperature: 0, response_format: { type: "json_object" },
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
       });
-      return r.choices?.[0]?.message?.content ?? "";
+      return textOf(r.choices?.[0]?.message?.content);
     },
   };
+}
+
+/** Los modelos con razonamiento devuelven partes ("thinking" + "text"): se toma solo el texto final. */
+export function textOf(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) return content.filter((c) => c?.type === "text" && typeof c.text === "string").map((c) => c.text).join("");
+  return "";
 }
 
 export function mistralEmbeddings(key: string, f: Fetch = fetch): EmbeddingProvider {
@@ -70,7 +77,7 @@ export function deepseekChat(key: string, f: Fetch = fetch): ChatProvider {
         model: "deepseek-chat", temperature: 0, response_format: { type: "json_object" },
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
       });
-      return r.choices?.[0]?.message?.content ?? "";
+      return textOf(r.choices?.[0]?.message?.content);
     },
   };
 }

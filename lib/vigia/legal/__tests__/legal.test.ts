@@ -119,6 +119,12 @@ describe("motor legal", () => {
     expect(sent.body.response_format).toEqual({ type: "json_object" });
   });
 
+  it("lee la respuesta de Mistral cuando viene con razonamiento (thinking + text)", async () => {
+    const content = [{ type: "thinking", thinking: [{ type: "text", text: "pienso {no json}" }] }, { type: "text", text: '{"citations":[]}' }];
+    const fakeFetch = (async () => new Response(JSON.stringify({ choices: [{ message: { content } }] }))) as unknown as typeof fetch;
+    expect(await mistralChat("k", fakeFetch).json("s", "u")).toBe('{"citations":[]}');
+  });
+
   it("EmbeddingStore ordena por similitud", async () => {
     const store = new EmbeddingStore({ name: "mistral", embed: async (t) => t.map((s) => [s.includes("seguridad") ? 1 : 0, 1]) });
     await store.index(ARTICLES.filter((a) => a.law === "cl-21719"));

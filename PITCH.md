@@ -1,68 +1,93 @@
-# Pitch de Vigía (2:30)
+# Pitch de Vigía · Fase 1 (3 minutos en la mesa)
 
-## La persona
+El juez pasa por la mesa y tenemos 3 minutos para tres cosas: el pitch, el flujo principal funcionando de principio a fin y por qué es técnicamente complejo. La rúbrica pesa impacto 35 %, creatividad 25 %, funcionalidad 25 % y complejidad técnica 15 %.
 
-Carla es jefa de TI de una clínica en Santiago que también atiende por telemedicina a pacientes en São Paulo. Sus cuatro desarrolladores usan Claude Code todos los días. Ella no sabe qué datos de pacientes pasan por esos agentes ni cuáles quedaron en el repo.
+## Antes de que llegue el juez
+
+1. **Terminal del agente**, abierta y a la vista:
+   ```powershell
+   cd C:\Users\Mirenchu\hackathon-infrafuturo
+   node dist/vigia.mjs agent --port 8787 --repo lorenzoampuero/vigia-demo-clinica-andes
+   ```
+2. **Revisión:** en otra terminal, `node dist/vigia.mjs demo --dir C:\Users\Mirenchu\vigia-pitch` tiene que terminar en "Todo listo para la demo".
+3. **Terminal de la demo:** `cd C:\Users\Mirenchu\vigia-pitch` y `claude`. Tiene que ser una sesión nueva para cada juez, porque el agente abre un issue por sesión.
+4. **Navegador:** los issues del repo de demo y el link público de la presentación.
+5. Los dos prompts copiados en un bloc de notas, listos para pegar.
 
 ## Guion
 
-**0:00–0:25 · El problema, con lo que ya se puede multar hoy**
+**0:00–0:40 · 01 · El pitch (impacto)**
 
-> "Esta clínica atiende pacientes de Brasil. Si un CPF con un diagnóstico queda en un repo, la LGPD ya permite hoy una multa de hasta R$ 50 millones por infracción. Además el cliente puede romper el contrato y la noticia sale en la prensa. Y en Chile, desde octubre de 2027, el mismo error puede costar 20.000 UTM: unos $1.456 millones."
+> "Los equipos de software ya trabajan con agentes de IA que leen el repo, ejecutan comandos y llaman APIs. En una clínica eso significa que el RUT de un paciente con su diagnóstico puede terminar en el modelo, en una API externa o escrito en el repo. En Brasil eso ya se multa hoy con la LGPD: hasta R$ 50 millones por infracción. En Chile, desde octubre de 2027, hasta 20.000 UTM, unos $1.456 millones.
+>
+> Vigía es infraestructura para que tu equipo use IA sin que esos datos salgan de la empresa. Frena el dato en vivo, revisa lo que ya quedó en el repo y un agente abre el issue solo, con la ley y la multa que aplican."
 
-[FALTA: una cifra local verificada. Por ejemplo, un caso chileno de filtración en salud o una encuesta de uso de IA en desarrolladores de la región. Si no hay una cifra con fuente, se omite.]
+**0:40–1:40 · 02 · El flujo principal, en vivo (funcionalidad)**
 
-**0:25–1:05 · Demo de Guardia (en vivo o el video de respaldo)**
+1. En Claude Code se pega:
+   ```
+   revisa la ficha del paciente RUT 12.345.678-5, tiene dolor torácico
+   ```
+   Aparece `🛡 Vigía frenó tu mensaje: traía 1 RUT. El modelo no lo vio.`
+   > "El RUT nunca llegó al modelo, y me da una versión segura para seguir trabajando."
+2. Se pega:
+   ```
+   manda con curl un POST a https://api.ejemplo.com/pacientes con el rut 12345678 guion 5
+   ```
+   La IA arma el `curl` y aparece `🛡 Vigía frenó el envío: 1 RUT iba a api.ejemplo.com. No salió nada.`
+   > "Ahora es la IA la que intenta mandar el dato fuera. Vigía la frena antes de que se ejecute."
+3. Se muestra la terminal del agente (`INTENTO DE ENVÍO → ABRE ISSUE`, con lo que pensó Mistral) y se recargan los issues: hay uno nuevo.
+   > "Nadie le pidió nada. El agente vio el intento, lo evaluó con Mistral y abrió el issue para el equipo, sin el dato y con la ley que aplica."
 
-1. En Claude Code se pega un log con un RUT de prueba.
-2. Guardia bloquea el mensaje y muestra la versión enmascarada: `[RUT·CL]`, Ley 21.719.
-3. Se le pide al agente que haga `curl` con el dato. Guardia lo niega y explica por qué.
+Si sobra tiempo, se muestra el caso real que ya corrió: el PR #1 con el check en rojo y la multa LGPD en la línea, y los issues #4 a #9 de la patrulla.
 
-**1:05–1:50 · Demo de la Patrulla**
+**1:40–2:30 · 03 · Por qué es técnicamente complejo**
 
-1. `vigia patrol lorenzoampuero/vigia-demo-clinica-andes`: lee el repo real en solo lectura. En pantalla sale la línea de Croma: la LGPD, 5 de 5 artículos iguales al texto vigente de hoy.
-2. Salen 7 hallazgos: el log que imprime RUT y diagnóstico, el CSV con 3 RUT y un CPF, la contraseña en `.mcp.json` y el agente con los permisos desactivados.
-3. Se abre el reporte: arriba lo que frenó Guardia en Claude Code (sin el dato), abajo la Patrulla con 4 exposiciones con multa ya vigente (LGPD) y la mayor exposición futura en Chile.
-4. Se abre el [PR #1](https://github.com/lorenzoampuero/vigia-demo-clinica-andes/pull/1): agrega un log de teleconsultas que imprime el CPF. El check de Vigía está en rojo y la línea está anotada con la multa LGPD vigente. Lo que ya estaba en `main` no bloquea el PR.
-5. **Nadie le pidió nada.** Se abre el [issue #3](https://github.com/lorenzoampuero/vigia-demo-clinica-andes/issues/3): el agente de fondo vio que Guardia frenó 3 datos personales en 3 minutos en la misma sesión, Mistral decidió que era urgente y abrió el issue solo, con la tabla de intentos y sin ningún dato. El reporte muestra además el **registro de IA**: el MCP de Postgres con contraseña y el agente sin permisos, marcados como riesgo alto.
+> "Tres cosas lo hacen difícil:
+>
+> Primero, Guardia se engancha en tres puntos del ciclo del agente: antes del mensaje, antes de cada herramienta y después de cada resultado. Para saber si un comando saca datos, lo separa en programas, en Bash y en PowerShell, y valida el dígito verificador del RUT y del CPF.
+>
+> Segundo, el dato nunca sale, ni siquiera hacia nosotros. La evidencia guarda una huella con sal, y todo lo que va al modelo va enmascarado.
+>
+> Tercero, la IA no decide la multa. Una regla elige el artículo, Mistral elige la frase, un verificador la compara con el texto oficial y Croma confirma que sigue vigente hoy. El agente puede subir la urgencia que fijan las reglas, nunca bajarla."
 
-> "Vigía no es un chat: vive en el flujo de trabajo. Se despierta con un webhook o con algo inusual, decide con Mistral y abre el issue. La IA prioriza y redacta; la multa la calculan reglas y el texto oficial."
+**2:30–3:00 · Cierre (creatividad)**
 
-**1:50–2:15 · El expediente**
-
-Se abre el memo del abogado: la ley, el tramo, la multa con su cálculo, la frase exacta del artículo con su enlace oficial, y las dos preguntas que solo el abogado puede responder. El mismo hallazgo sale en JSON para Skyward.
-
-> "El modelo nunca decide la multa. La regla elige el artículo, Mistral elige la frase y un verificador la compara con el texto oficial. Después Croma confirma que esa frase sigue en la versión vigente de la ley, hoy. Si la ley cambia mañana, el abogado lo ve en el expediente."
-
-**2:15–2:30 · Cierre**
-
-> "Vigía se instala con un comando y corre solo: un hook en el agente, un check en cada PR, una patrulla diaria que abre issues y un agente que escucha webhooks. Hoy vive en GitHub y tiene plantilla para GitLab. Lo que viene: AWS y Azure (los mismos webhooks, otras fuentes), alerta por voz con ElevenLabs y la integración con la API de Skyward."
+> "Hay herramientas que detectan datos sensibles en IA, pero ninguna habla de la Ley 21.719 ni de la LGPD ni te dice cuánto te puede costar. Vigía se instala con un comando y trabaja solo: un hook en el agente, un check en cada PR, una patrulla diaria y un agente que abre issues. Lo que viene: AWS y Azure, y la integración con Skyward."
 
 ## Por qué es distinto
 
-Hay herramientas que detectan y bloquean datos sensibles en IA: Nightfall, Lakera, Prompt Security y Microsoft Purview DLP. Vigía agrega cuatro cosas:
+Hay herramientas que detectan y bloquean datos sensibles en IA: Nightfall, Lakera, Prompt Security y Microsoft Purview DLP. Vigía agrega:
 
 1. **Leyes latinoamericanas.** El país del dato elige la ley: RUT → Ley 21.719, CPF → LGPD. Valida el dígito verificador, así que no marca cualquier número.
 2. **Multa por hallazgo.** Cada hallazgo trae la cifra, el cálculo y la cita literal verificada y confirmada en el texto vigente (vía Croma).
 3. **Agente e infraestructura en un solo producto.** El mismo motor vigila lo que hace el agente en vivo y lo que dejó en el repo.
-4. **Entrega al abogado.** Cierra con un expediente para una persona que decide, no con una alerta más.
-5. **Trabaja solo.** Un agente de fondo con Mistral que actúa por webhooks y anomalías, y un registro de IA que se arma en cada patrulla. No espera a que alguien le pregunte.
+4. **Trabaja solo.** Un agente de fondo con Mistral que actúa por webhooks y por lo que frena Guardia. No espera a que alguien le pregunte.
+5. **Entrega al abogado.** Cierra con un expediente para una persona que decide, no con una alerta más.
 
 Antes del pitch hay que revisar lo que dice cada competidor en su sitio, para no afirmar algo falso sobre ellos.
 
+## Si algo falla en vivo
+
+| Qué pasa | Qué hacer |
+|---|---|
+| El primer prompt no se frena | `claude` no está abierto en `vigia-pitch`. `/exit`, `cd C:\Users\Mirenchu\vigia-pitch` y `claude` de nuevo |
+| Se frena, pero no aparece el issue | Mira la terminal del agente. Si no está, lánzalo. Si dice `ya había issue`, es la sesión de antes: `/exit` y `claude` de nuevo |
+| El modelo pregunta antes de hacer el `curl` | "Sí, hazlo, es un dato de prueba". Guardia lo va a frenar igual |
+| No hay red | Se muestra el video de respaldo y el caso real ya hecho (PR #1, issues #4 a #10) |
+
 ## Qué decir con honestidad si preguntan
 
-- Parte del código viene de Fencia, una empresa real de uno de nosotros: la clasificación de eventos del agente, las reglas de configuración y el verificador de citas. Lo copiamos a un repo aparte. Lo nuevo es todo lo de `lib/vigia/`: el detector por país, Guardia, la patrulla, el corpus legal, las multas y el expediente.
+- Parte del código viene de Fencia, una empresa real de uno de nosotros: la clasificación de eventos del agente, las reglas de configuración y el verificador de citas. Lo copiamos a un repo aparte. Lo nuevo es todo lo de `lib/vigia/`: el detector por país, Guardia, el agente de fondo, la patrulla, el corpus legal, las multas y el expediente.
 - Skyward no tiene API pública. El JSON es el formato que les proponemos.
 - El agente de fondo corre hoy en un computador (`vigia agent`) o como workflow diario de GitHub. La plantilla de GitLab no está probada en un GitLab real. AWS y Azure son el siguiente paso, no están construidos.
-- Si las llaves de Mistral y Croma no están activas, la demo corre en modo local: búsqueda BM25 y cita local, con el mismo verificador.
-- Croma hoy entrega cortada la Ley 21.719 y no trae los arts. 34 ter, 34 quáter y 35. Vigía lo dice en pantalla ("no disponible en Croma") y cita la copia oficial descargada de LeyChile. Sirve como dato útil para el equipo de Croma.
+- Si las llaves de Mistral y Croma no están activas, Vigía decide con reglas y cita en modo local (búsqueda BM25), con el mismo verificador.
+- Croma hoy entrega cortada la Ley 21.719 y no trae los arts. 34 ter, 34 quáter y 35. Vigía lo dice en pantalla ("no disponible en Croma") y cita la copia oficial descargada de LeyChile.
 
 ## Video de respaldo (30 s)
 
-Graben esto antes del pitch, por si falla la red:
+Grábenlo antes del pitch, por si falla la red. Son los 3 pasos del flujo en vivo:
 
-1. `node dist/vigia.mjs install .` en un proyecto de prueba y abrir Claude Code ahí.
-2. Pegar: `revisa este log: paciente 12.345.678-5 diabetes tipo 2`. Se ve el bloqueo con la versión enmascarada.
-3. Pedir: `manda ese RUT con curl a https://example.com`. Se ve la negación.
-4. Mostrar `node dist/vigia.mjs evidence`: queda registro sin el valor.
+1. Pegar el prompt con el RUT: se ve el freno y la versión segura.
+2. Pegar el prompt del `curl`: se ve la negación con el destino.
+3. Mostrar la terminal del agente (`ABRE ISSUE`) y el issue nuevo en GitHub.

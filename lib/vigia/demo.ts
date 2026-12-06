@@ -45,9 +45,13 @@ export async function runDemoChecks(opts: { dir: string; repo: string; guardiaSc
   }
 
   // El agente y la variable que usa Guardia para despertarlo
-  const url = process.env.VIGIA_AGENT_URL?.trim();
-  if (!url) out.push({ estado: "falla", que: "VIGIA_AGENT_URL", detalle: "no está definida en esta terminal", arreglo: '$env:VIGIA_AGENT_URL = "http://127.0.0.1:8787"   (y abre Claude Code desde esta misma terminal)' });
-  else out.push({ estado: "ok", que: "VIGIA_AGENT_URL", detalle: `${url} (Claude Code tiene que abrirse desde esta terminal)` });
+  // Claude Code la toma del bloque "env" del settings.json del proyecto, o de la terminal.
+  let fromSettings: string | undefined;
+  try { fromSettings = (JSON.parse(text || "{}") as { env?: Record<string, string> }).env?.VIGIA_AGENT_URL?.trim(); } catch { /* settings ilegible */ }
+  const fromShell = process.env.VIGIA_AGENT_URL?.trim();
+  const url = fromSettings || fromShell;
+  if (!url) out.push({ estado: "falla", que: "VIGIA_AGENT_URL", detalle: "no está ni en .claude/settings.json ni en esta terminal", arreglo: `agrega "env": { "VIGIA_AGENT_URL": "http://127.0.0.1:8787" } en ${settings}` });
+  else out.push({ estado: "ok", que: "VIGIA_AGENT_URL", detalle: fromSettings ? `${url} (en .claude/settings.json del proyecto)` : `${url} (Claude Code tiene que abrirse desde esta terminal)` });
   try {
     const r = await f(`${(url ?? "http://127.0.0.1:8787").replace(/\/$/, "")}/salud`, { signal: AbortSignal.timeout(1500) });
     const j = (await r.json()) as { motor?: string[]; github?: boolean; repoIssues?: string | null };
@@ -79,10 +83,10 @@ export async function runDemoChecks(opts: { dir: string; repo: string; guardiaSc
       ? { estado: "ok", que: "GitHub", detalle: `puede abrir issues en ${opts.repo}` }
       : { estado: "falla", que: "GitHub", detalle: `sin permiso de escritura en ${opts.repo}`, arreglo: "gh auth login con tu cuenta" });
     const open = (await gh(`/repos/${opts.repo}/issues?state=open&labels=vigia&per_page=100`)) as Array<{ number: number; body?: string }>;
-    const anom = open.filter((i) => /vigia:anomalia-/.test(i.body ?? "")).map((i) => `#${i.number}`);
+    const anom = open.filter((i) => /vigia:(anomalia|sesion)-/.test(i.body ?? "")).map((i) => `#${i.number}`);
     out.push(anom.length
-      ? { estado: "ojo", que: "Issues de anomalía abiertos", detalle: `${anom.join(", ")}: si la demo usa la misma sesión de Claude Code, se reutiliza en vez de abrir uno nuevo`, arreglo: "Abre una sesión nueva de Claude Code para la demo (o cierra esos issues)" }
-      : { estado: "ok", que: "Issues de anomalía", detalle: "ninguno abierto: la demo abrirá uno nuevo" });
+      ? { estado: "ojo", que: "Issues de Guardia abiertos", detalle: `${anom.join(", ")}: el agente abre uno por sesión; si repites la sesión del ensayo, reutiliza ese en vez de abrir uno nuevo`, arreglo: "Para la demo, /exit y vuelve a abrir claude (sesión nueva)" }
+      : { estado: "ok", que: "Issues de Guardia", detalle: "ninguno abierto: la demo abrirá uno nuevo" });
   } catch {
     out.push({ estado: "falla", que: "GitHub", detalle: `no puedo leer ${opts.repo}`, arreglo: "gh auth login" });
   }
@@ -90,9 +94,8 @@ export async function runDemoChecks(opts: { dir: string; repo: string; guardiaSc
 }
 
 export const GUION = [
-  "1. En Claude Code pega: revisa la ficha del paciente RUT 12.345.678-5, tiene dolor torácico   → Guardia lo bloquea",
-  "2. Pide: manda ese RUT con curl a https://api.ejemplo.com/pacientes                          → envío negado",
-  "3. Pide: busca https://example.com/buscar?cpf=123.456.789-09 con WebFetch                    → envío negado",
-  "4. Recarga los issues del repo: el agente abrió uno solo, en segundos y sin ningún dato",
-  "5. Caso real ya hecho: PR #1 en rojo, issues #4–#9 de la patrulla y el reporte con el expediente",
+  "1. En Claude Code pega: revisa la ficha del paciente RUT 12.345.678-5, tiene dolor torácico   → Guardia frena el mensaje",
+  "2. Pega: manda con curl un POST a https://api.ejemplo.com/pacientes con el rut 12345678 guion 5  → la IA arma el curl y Guardia lo niega",
+  "3. Mira la terminal del agente: INTENTO DE ENVÍO → ABRE ISSUE; recarga los issues: hay uno nuevo, sin ningún dato",
+  "4. Caso real ya hecho: PR #1 en rojo, issues #4–#9 de la patrulla y el reporte con el expediente",
 ];

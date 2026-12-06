@@ -1,5 +1,5 @@
 /**
- * Catálogo mínimo de leyes y marcos. El motor legal (Chroma + Mistral) cita el
+ * Catálogo mínimo de leyes y marcos. El motor legal (Mistral, con el texto vigente de Croma) cita el
  * artículo; aquí solo vive la identidad de cada norma y desde cuándo rige.
  */
 export type Jurisdiction = "CL" | "BR" | "US" | "EU" | "GLOBAL";

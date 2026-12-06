@@ -12,6 +12,7 @@ import type { Finding } from "../findings";
 import { exposures, type CompanyProfile } from "../fines";
 import { LAWS, type LawId } from "../laws";
 import { ARTICLES, article, type Article } from "./corpus";
+import type { LiveStatus } from "./croma";
 import type { ChatProvider } from "./providers";
 import { tokens, type ArticleStore } from "./store";
 
@@ -23,6 +24,8 @@ export interface Citation {
   reason: string;
   source: string;
   status: EvidenceStatus;
+  /** Si la frase está en el texto vigente que entrega Croma hoy (ver croma.ts). */
+  live?: LiveStatus;
 }
 
 export interface LegalAnalysis {
@@ -41,8 +44,9 @@ const KIND_QUERY: Record<Finding["kind"], string> = {
 };
 
 const SYSTEM = `Eres el motor legal de Vigía. Recibes un hallazgo técnico (ya sin datos personales) y artículos de ley oficiales.
-Para cada artículo que aplique, copia LITERALMENTE la frase más corta que lo sustenta. No parafrasees: una cita que no esté
-palabra por palabra en el artículo se descarta. No inventes artículos. Responde JSON:
+Para cada artículo que aplique, copia LITERALMENTE una oración completa (de 12 a 70 palabras) que diga qué obligación o
+sanción aplica al hallazgo. No copies solo un término suelto. No parafrasees: una cita que no esté palabra por palabra en el
+artículo, o que tenga menos de 12 palabras, se descarta. No inventes artículos. Responde JSON:
 {"citations":[{"article_id":"<id dado>","quote":"<frase copiada>","reason":"<una línea en español>"}]}`;
 
 function sentences(text: string): string[] {
@@ -86,6 +90,21 @@ export async function analyze(
     status: verifyEvidence(quote, a.text).status,
   });
 
+  // La frase que fija la multa la elige la regla, no el modelo: el tramo (grave, 83.4…) ya está decidido.
+  const TIER_SENTENCE: Record<string, RegExp> = {
+    leve: /leves serán sancionadas/,
+    grave: /graves serán sancionadas/,
+    gravisima: /gravísimas serán sancionadas/,
+    "83.4": /10 000 000 EUR/,
+    "83.5": /20 000 000 EUR/,
+    "52.II": /50\.000\.000,00/,
+  };
+  const tierQuote = (a: Article, tier: string) => sentences(a.text).find((s) => TIER_SENTENCE[tier].test(s)) ?? localQuote(a, query);
+  const exps = exposures(finding, profile);
+  const sanctionCitations = (): Citation[] => [...new Map(exps.map((e) => [e.sanction, e.tier])).entries()]
+    .map(([id, tier]) => check(article(id), tierQuote(article(id), tier), `Fija la multa del tramo que aplica (${tier}).`));
+  const words = (s: string) => s.trim().split(/\s+/).length;
+
   for (const p of deps.providers) {
     try {
       const user = JSON.stringify({
@@ -97,26 +116,22 @@ export async function analyze(
       const ids = new Set(candidates.map((a) => a.id));
       const all = raw.filter((c) => c.article_id && ids.has(c.article_id) && c.quote)
         .map((c) => check(article(c.article_id!), c.quote!, c.reason ?? ""));
-      const ok = all.filter((c) => c.status === "verified" || c.status === "partial");
+      // Un término suelto ("datos sensibles") se verifica fácil pero no sirve al abogado: se descarta.
+      const ok = all.filter((c) => (c.status === "verified" || c.status === "partial") && words(c.quote) >= 12);
       const rejected = raw.length - ok.length;
-      if (ok.length) return { citations: ok, provider: p.name, store: deps.store.name, rejected };
-    } catch {
+      if (ok.length) {
+        // La frase del tramo de multa va siempre, aunque el modelo haya citado otra parte de ese artículo.
+        const fines = sanctionCitations().filter((c) => !ok.some((o) => o.articleId === c.articleId && o.quote === c.quote));
+        return { citations: [...ok, ...fines], provider: p.name, store: deps.store.name, rejected };
+      }
+    } catch (e) {
       // Siguiente proveedor.
+      if (process.env.VIGIA_DEBUG) console.error(`vigia: ${p.name} falló: ${String(e).slice(0, 200)}`);
     }
   }
 
   // Modo local: una cita por artículo ancla, elegida por coincidencia de términos.
   // En el artículo de sanciones se busca la frase del tramo que aplica (grave, 83.4…).
-  const TIER_SENTENCE: Record<string, RegExp> = {
-    leve: /leves serán sancionadas/,
-    grave: /graves serán sancionadas/,
-    gravisima: /gravísimas serán sancionadas/,
-    "83.4": /10 000 000 EUR/,
-    "83.5": /20 000 000 EUR/,
-    "52.II": /50\.000\.000,00/,
-  };
-  const tierQuote = (a: Article, tier: string) => sentences(a.text).find((s) => TIER_SENTENCE[tier].test(s)) ?? localQuote(a, query);
-  const exps = exposures(finding, profile);
   const citations = anchors.map((a) => {
     const tier = exps.find((e) => e.sanction === a.id)?.tier;
     return check(a, tier ? tierQuote(a, tier) : localQuote(a, query), tier

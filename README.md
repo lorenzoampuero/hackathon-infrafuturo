@@ -5,7 +5,9 @@ Vigía vigila los datos personales que pasan por los agentes de código y por lo
 - **Guardia.** Un hook para Claude Code. Si un prompt o una herramienta del agente lleva un RUT, un CPF o un dato de salud, lo frena o lo enmascara antes de que salga, y guarda la evidencia.
 - **Patrulla.** Lee un repo de GitHub en solo lectura y encuentra datos personales en logs y fixtures, credenciales escritas y agentes con permisos de más. Muestra solo lo que cambió desde la última vez.
 
-Cada hallazgo trae la ley que aplica según el país del dato, la multa máxima con su cálculo, la cita literal del artículo (verificada contra el texto oficial) y un expediente para Skyward y el abogado.
+Cada hallazgo trae la ley que aplica según el país del dato, la multa máxima con su cálculo, la cita literal del artículo (verificada contra el texto oficial y confirmada en la versión vigente vía Croma) y un expediente para Skyward y el abogado.
+
+Sponsors que usa: **Mistral** (busca y cita el artículo) y **Croma** (texto vigente de las leyes de Chile y Brasil).
 
 El pitch está en [PITCH.md](PITCH.md). Un ejemplo real de salida está en [docs/ejemplo](docs/ejemplo/).
 
@@ -19,7 +21,8 @@ El pitch está en [PITCH.md](PITCH.md). Un ejemplo real de salida está en [docs
 | Corpus legal: 21 artículos de GDPR, AI Act, Ley 21.719 y LGPD | Descargado de EUR-Lex, LeyChile y Planalto (`npm run corpus`) |
 | Multa por hallazgo con su fuente | Funciona. Cifras revisadas contra los textos oficiales |
 | Citas verificadas | Funciona: cada cita se compara con el artículo y se descarta si no está |
-| Búsqueda en Chroma + Mistral eligiendo la cita | Código listo y con tests usando respuestas simuladas. **Falta probar con llaves reales.** Sin llaves usa búsqueda local (BM25) y cita en modo local |
+| Mistral busca el artículo y elige la frase | **Probado con la API real.** Rechaza citas inventadas o de un par de palabras. Sin llave usa búsqueda local (BM25) y cita en modo local |
+| Croma confirma la cita contra el texto vigente | **Probado con la API real.** Trae la Ley 21.719 (Ley Chile) y la LGPD (Planalto) al día: 2 créditos por patrulla, una vez al día. Hoy Croma entrega cortada la Ley 21.719 y no trae los arts. 34 ter, 34 quáter y 35: Vigía los marca "no disponible en Croma" y cita la copia oficial descargada |
 | Expediente JSON (Skyward) y memo Markdown (abogado) | Funciona. El formato para Skyward es una propuesta nuestra: Skyward no tiene API pública |
 | Reporte HTML | Funciona |
 | Patrulla de AWS y Azure, alerta por voz (ElevenLabs), PDF | **Siguiente paso.** No está construido |
@@ -61,7 +64,14 @@ node dist/vigia.mjs report
 node dist/vigia.mjs expediente <id>
 ```
 
-Para activar Mistral y Chroma, copia `.env.example` a `.env` y llena `MISTRAL_API_KEY` y `CHROMA_API_KEY` (con tenant y base) o `CHROMA_URL`. Claude y DeepSeek sirven de respaldo si Mistral falla.
+Para activar los sponsors, copia `.env.example` a `.env` y llena `MISTRAL_API_KEY` y `CROMA_API_KEY` (de platform.usecroma.com/keys). Claude y DeepSeek sirven de respaldo si Mistral falla. Si `GITHUB_TOKEN` no tiene acceso al repo, Vigía usa la sesión de `gh`.
+
+### Cómo se decide una cita
+
+1. **La regla** elige el artículo infringido y el tramo de multa. El modelo no decide la multa.
+2. **Mistral** busca otros artículos que apliquen y copia la frase exacta.
+3. **El verificador** (copiado de Fencia) descarta la frase si no está en el artículo, o si es un término suelto.
+4. **Croma** confirma que la frase sigue en el texto vigente de la ley. Si la ley cambió, la cita sale marcada para revisar.
 
 ### Guardia en Claude Code
 

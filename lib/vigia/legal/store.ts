@@ -1,7 +1,6 @@
 /**
- * Búsqueda de artículos. Tres implementaciones con la misma interfaz:
- *  - ChromaStore: Chroma (Cloud o servidor propio) con embeddings de Mistral.
- *  - EmbeddingStore: los mismos embeddings, en memoria (sin Chroma).
+ * Búsqueda de artículos. Dos implementaciones con la misma interfaz:
+ *  - EmbeddingStore: embeddings de Mistral, en memoria.
  *  - LexicalStore: BM25 local, sin red ni llaves. Es el respaldo de la demo.
  */
 import type { LawId } from "../laws";
@@ -83,51 +82,5 @@ export class EmbeddingStore implements ArticleStore {
     return this.rows.filter((r) => !laws || laws.includes(r.a.law))
       .map((r) => ({ article: r.a, score: cosine(q, r.v) }))
       .sort((x, y) => y.score - x.score).slice(0, k);
-  }
-}
-
-/**
- * Chroma con embeddings de Mistral calculados por Vigía (no se usa la función de
- * embeddings por defecto de Chroma). CHROMA_API_KEY → Chroma Cloud; si no, CHROMA_URL.
- */
-export class ChromaStore implements ArticleStore {
-  name = "chroma+mistral-embed";
-  private col: any = null;
-  private byId = new Map<string, Article>();
-  constructor(private emb: EmbeddingProvider, private collection = "vigia-leyes") {}
-
-  private async client() {
-    const chroma: any = await import("chromadb");
-    const key = process.env.CHROMA_API_KEY;
-    if (key) {
-      return new chroma.CloudClient({ apiKey: key, tenant: process.env.CHROMA_TENANT, database: process.env.CHROMA_DATABASE });
-    }
-    const url = new URL(process.env.CHROMA_URL ?? "http://localhost:8000");
-    return new chroma.ChromaClient({ host: url.hostname, port: Number(url.port || (url.protocol === "https:" ? 443 : 80)), ssl: url.protocol === "https:" });
-  }
-
-  async index(articles: Article[]) {
-    const c = await this.client();
-    this.col = await c.getOrCreateCollection({ name: this.collection, embeddingFunction: null, metadata: { "hnsw:space": "cosine" } });
-    const vecs = await this.emb.embed(articles.map((a) => a.text));
-    await this.col.upsert({
-      ids: articles.map((a) => a.id),
-      embeddings: vecs,
-      documents: articles.map((a) => a.text),
-      metadatas: articles.map((a) => ({ law: a.law, article: a.article, source: a.source })),
-    });
-    this.byId = new Map(articles.map((a) => [a.id, a]));
-  }
-
-  async search(query: string, k: number, laws?: LawId[]) {
-    if (!this.col) throw new Error("ChromaStore sin indexar");
-    const [q] = await this.emb.embed([query]);
-    const r = await this.col.query({
-      queryEmbeddings: [q], nResults: k,
-      where: laws?.length ? (laws.length === 1 ? { law: laws[0] } : { law: { $in: laws } }) : undefined,
-    });
-    const ids: string[] = r.ids?.[0] ?? [];
-    const dist: number[] = r.distances?.[0] ?? [];
-    return ids.map((id, i) => ({ article: this.byId.get(id)!, score: 1 - (dist[i] ?? 1) })).filter((h) => h.article);
   }
 }

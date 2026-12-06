@@ -20,7 +20,7 @@ Carla es jefa de TI de una clínica en Santiago que también atiende por telemed
 
 **1:05–1:50 · Demo de la Patrulla**
 
-1. `vigia patrol lorenzoampuero/vigia-demo-clinica-andes`: lee el repo real en solo lectura.
+1. `vigia patrol lorenzoampuero/vigia-demo-clinica-andes`: lee el repo real en solo lectura. En pantalla sale la línea de Croma: la LGPD, 5 de 5 artículos iguales al texto vigente de hoy.
 2. Salen 7 hallazgos: el log que imprime RUT y diagnóstico, el CSV con 3 RUT y un CPF, la contraseña en `.mcp.json` y el agente con los permisos desactivados.
 3. Se abre el reporte: 4 exposiciones con multa ya vigente (LGPD) y la mayor exposición futura en Chile.
 4. Se corrige el CSV, se vuelve a patrullar: "1 resuelto".
@@ -29,7 +29,7 @@ Carla es jefa de TI de una clínica en Santiago que también atiende por telemed
 
 Se abre el memo del abogado: la ley, el tramo, la multa con su cálculo, la frase exacta del artículo con su enlace oficial, y las dos preguntas que solo el abogado puede responder. El mismo hallazgo sale en JSON para Skyward.
 
-> "El modelo nunca decide la multa. La regla elige el artículo, el modelo elige la frase y un verificador la compara con el texto oficial. Si la frase no está, se descarta."
+> "El modelo nunca decide la multa. La regla elige el artículo, Mistral elige la frase y un verificador la compara con el texto oficial. Después Croma confirma que esa frase sigue en la versión vigente de la ley, hoy. Si la ley cambia mañana, el abogado lo ve en el expediente."
 
 **2:15–2:30 · Cierre**
 
@@ -40,7 +40,7 @@ Se abre el memo del abogado: la ley, el tramo, la multa con su cálculo, la fras
 Hay herramientas que detectan y bloquean datos sensibles en IA: Nightfall, Lakera, Prompt Security y Microsoft Purview DLP. Vigía agrega cuatro cosas:
 
 1. **Leyes latinoamericanas.** El país del dato elige la ley: RUT → Ley 21.719, CPF → LGPD. Valida el dígito verificador, así que no marca cualquier número.
-2. **Multa por hallazgo.** Cada hallazgo trae la cifra, el cálculo y la cita literal verificada.
+2. **Multa por hallazgo.** Cada hallazgo trae la cifra, el cálculo y la cita literal verificada y confirmada en el texto vigente (vía Croma).
 3. **Agente e infraestructura en un solo producto.** El mismo motor vigila lo que hace el agente en vivo y lo que dejó en el repo.
 4. **Entrega al abogado.** Cierra con un expediente para una persona que decide, no con una alerta más.
 
@@ -50,7 +50,8 @@ Antes del pitch hay que revisar lo que dice cada competidor en su sitio, para no
 
 - Parte del código viene de Fencia, una empresa real de uno de nosotros: la clasificación de eventos del agente, las reglas de configuración y el verificador de citas. Lo copiamos a un repo aparte. Lo nuevo es todo lo de `lib/vigia/`: el detector por país, Guardia, la patrulla, el corpus legal, las multas y el expediente.
 - Skyward no tiene API pública. El JSON es el formato que les proponemos.
-- Si las llaves de Mistral y Chroma no están activas, la demo corre en modo local: búsqueda BM25 y cita local, con el mismo verificador.
+- Si las llaves de Mistral y Croma no están activas, la demo corre en modo local: búsqueda BM25 y cita local, con el mismo verificador.
+- Croma hoy entrega cortada la Ley 21.719 y no trae los arts. 34 ter, 34 quáter y 35. Vigía lo dice en pantalla ("no disponible en Croma") y cita la copia oficial descargada de LeyChile. Sirve como dato útil para el equipo de Croma.
 
 ## Video de respaldo (30 s)
 

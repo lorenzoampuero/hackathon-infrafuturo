@@ -6,6 +6,7 @@
  * Ninguno contiene el dato personal: solo evidencia enmascarada, conteos y huellas.
  */
 import { formatMoney } from "./fines";
+import type { Citation } from "./legal/cite";
 import type { PatrolReport, ReportItem } from "./run";
 
 const FIX: Record<ReportItem["finding"]["kind"], string[]> = {
@@ -53,12 +54,26 @@ export function skywardEvidence(r: PatrolReport, item: ReportItem) {
         law: e.lawName, qualification: e.qualification, maxFine: formatMoney(e), basis: e.basis,
         status: e.status, enforceableFrom: e.enforceableFrom,
       })),
-      citations: item.legal.citations.map((c) => ({ article: c.label, quote: c.quote, verified: c.status, source: c.source })),
+      citations: item.legal.citations.map((c) => ({
+        article: c.label, quote: c.quote, verified: c.status, source: c.source,
+        currentText: c.live ? { provider: "croma", status: c.live, asOf: lawCheck(r, c)?.asOf ?? null, url: lawCheck(r, c)?.url ?? null } : null,
+      })),
       engine: { provider: item.legal.provider, store: item.legal.store, rejectedCitations: item.legal.rejected },
     },
     remediation: FIX[f.kind],
     owner: null,
   };
+}
+
+const lawCheck = (r: PatrolReport, c: Citation) => r.official?.laws.find((l) => l.law === c.law);
+
+/** Qué dijo Croma sobre esta cita, en palabras para el abogado. */
+export function liveLabel(r: PatrolReport, c: Citation): string {
+  const day = lawCheck(r, c)?.asOf?.slice(0, 10);
+  if (c.live === "confirmada") return `confirmada en el texto vigente vía Croma${day ? ` (datos al ${day})` : ""}`;
+  if (c.live === "distinta") return "ATENCIÓN: no aparece en el texto vigente que entrega Croma; revisar si la ley cambió";
+  if (c.live === "no_disponible") return "Croma no trae este artículo completo; se cita la copia oficial descargada de la fuente";
+  return "";
 }
 
 export function lawyerMemo(r: PatrolReport, item: ReportItem): string {
@@ -79,7 +94,7 @@ export function lawyerMemo(r: PatrolReport, item: ReportItem): string {
     "",
     "## Artículos citados (texto oficial, cita verificada)",
     "",
-    ...item.legal.citations.map((c) => `- **${c.label}** (${c.status === "verified" ? "cita verificada" : "cita parcial"}): «${c.quote.slice(0, 400)}» [fuente](${c.source})`),
+    ...item.legal.citations.map((c) => `- **${c.label}** (${c.status === "verified" ? "cita verificada" : "cita parcial"}${liveLabel(r, c) ? `; ${liveLabel(r, c)}` : ""}): «${c.quote.slice(0, 400)}» [fuente](${c.source})`),
     "",
     `_Motor: ${item.legal.provider} sobre ${item.legal.store}. Citas descartadas por no estar en el texto oficial: ${item.legal.rejected}._`,
     "",

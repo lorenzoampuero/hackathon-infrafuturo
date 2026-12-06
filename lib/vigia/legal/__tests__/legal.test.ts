@@ -81,15 +81,19 @@ describe("motor legal", () => {
         { article_id: "cl-21719:14-quinquies", quote: real, reason: "seguridad" },
         { article_id: "cl-21719:35", quote: "La multa será de un millón de dólares por cada RUT.", reason: "inventada" },
         { article_id: "eu-gdpr:99", quote: "no existe", reason: "fuera de los candidatos" },
+        { article_id: "cl-21719:14-quinquies", quote: "principio de seguridad", reason: "término suelto" },
       ] }),
     };
     const store = new LexicalStore();
     await store.index(ARTICLES);
     const r = await analyze(finding, profile, { store, providers: [fake] });
     expect(r.provider).toBe("mistral");
-    expect(r.citations).toHaveLength(1);
+    // La verdadera del modelo + la frase del tramo de multa, que pone la regla.
+    expect(r.citations.map((c) => c.articleId)).toEqual(["cl-21719:14-quinquies", "cl-21719:35"]);
     expect(r.citations[0].status).toBe("verified");
-    expect(r.rejected).toBe(2);
+    expect(r.citations[1].quote).toContain("gravísimas serán sancionadas");
+    // Inventada, fuera de los candidatos y término suelto.
+    expect(r.rejected).toBe(3);
   });
 
   it("si el modelo falla, pasa al siguiente y luego a modo local", async () => {

@@ -17,8 +17,8 @@ import type { EvidenceRecord } from "./guardia/evidence";
 import { LAWS, type LawId } from "./laws";
 import { formatMoney, type CompanyProfile } from "./fines";
 import { scanRepo } from "./patrol/scan";
-import { fetchGithubRepo, githubToken, readLocalDir } from "./patrol/sources";
-import { buildReport, legalEngineFromEnv, loadPrevious, saveReport, type PatrolReport } from "./run";
+import { fetchGithubRepoFromEnv, readLocalDir } from "./patrol/sources";
+import { buildReport, legalEngineFromEnv, loadPrevious, officialFromEnv, saveReport, type PatrolReport } from "./run";
 import { lawyerMemo, skywardEvidence } from "./expediente";
 import { renderReport } from "./report-html";
 
@@ -85,15 +85,28 @@ async function main() {
       } else {
         repo = positional[0];
         if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("Uso: vigia patrol <dueño/repo> | --dir <carpeta>");
-        const gh = await fetchGithubRepo(repo, githubToken());
+        const gh = await fetchGithubRepoFromEnv(repo);
         files = gh.files; commit = gh.commit;
       }
       const findings = scanRepo(files, { repo });
       const engine = await legalEngineFromEnv();
-      const report = await buildReport(repo, commit, findings, company, engine, loadPrevious(work, repo));
+      const official = await officialFromEnv(work, findings, company);
+      const report = await buildReport(repo, commit, findings, company, engine, loadPrevious(work, repo), new Date(), official);
       saveReport(work, report);
       console.log(`Patrulla de ${repo}${commit ? ` @ ${commit.slice(0, 7)}` : ""}: ${files.length} archivos leídos en solo lectura`);
       console.log(`Motor legal: ${engine.providers.map((p) => p.name).join(" → ") || "local (sin llaves de modelo)"} · búsqueda: ${engine.store.name}`);
+      if (!report.official) console.log("Fuente oficial: sin llave de Croma (CROMA_API_KEY); se usa el corpus descargado");
+      else {
+        for (const l of report.official.laws) {
+          const ok = l.articles.filter((a) => a.status === "confirmada").length;
+          const missing = l.articles.filter((a) => a.status === "no_disponible").map((a) => a.article);
+          const changed = l.articles.filter((a) => a.status === "distinta").map((a) => a.article);
+          console.log(`Croma · ${l.name}${l.versionDate ? ` (versión desde ${l.versionDate})` : ""}: ${ok}/${l.articles.length} artículos iguales al texto vigente`
+            + (changed.length ? ` · CAMBIARON: ${changed.join(", ")}` : "")
+            + (missing.length ? ` · no disponibles en Croma: ${missing.join(", ")}` : ""));
+        }
+        for (const e of report.official.errors) console.log(`Croma no respondió: ${e}`);
+      }
       console.log(`${report.diff.added.length} nuevos · ${report.diff.kept.length} siguen abiertos · ${report.diff.resolved.length} resueltos\n`);
       for (const it of report.items) {
         const worst = it.exposures[0];
@@ -106,7 +119,9 @@ async function main() {
             ? `        riesgo de configuración (${it.finding.severity ?? "?"}): se corrige, pero no se le asigna multa`
             : "        sin ley asociada (no hay datos personales de un país identificado)");
         }
-        console.log(`        ${it.legal.citations.length} cita(s) verificada(s) · motor ${it.legal.provider}`);
+        const live = it.legal.citations.filter((c) => c.live === "confirmada").length;
+        console.log(`        ${it.legal.citations.length} cita(s) verificada(s) · motor ${it.legal.provider}`
+          + (report.official ? ` · ${live} confirmada(s) hoy en Croma` : ""));
       }
       console.log(`\nInforme: .vigia/ultimo-informe.json · "vigia report" para la pantalla · "vigia expediente <id>" para el abogado`);
       break;

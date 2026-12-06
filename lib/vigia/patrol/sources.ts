@@ -11,12 +11,33 @@ import { isScannable, type RepoFile } from "./scan";
 const MAX_FILES = 300;
 const MAX_BYTES = 200_000;
 
-export function githubToken(): string | null {
-  if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
+function ghToken(): string | null {
   try {
-    return execFileSync("gh", ["auth", "token"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
+    // gh devuelve GITHUB_TOKEN/GH_TOKEN si existen: se quitan para obtener la sesión guardada.
+    const { GITHUB_TOKEN: _a, GH_TOKEN: _b, ...env } = process.env;
+    return execFileSync("gh", ["auth", "token"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env }).trim() || null;
   } catch {
     return null;
+  }
+}
+
+export function githubToken(): string | null {
+  return process.env.GITHUB_TOKEN?.trim() || ghToken();
+}
+
+/**
+ * Lee el repo con GITHUB_TOKEN y, si ese token no alcanza (401/403/404, p. ej. un token
+ * sin acceso a ese repo privado), reintenta con la sesión de `gh`.
+ */
+export async function fetchGithubRepoFromEnv(repo: string, f: typeof fetch = fetch) {
+  const envToken = process.env.GITHUB_TOKEN?.trim() || null;
+  try {
+    return await fetchGithubRepo(repo, envToken ?? ghToken(), f);
+  } catch (e) {
+    const gh = envToken ? ghToken() : null;
+    if (!gh || !/HTTP (401|403|404)/.test(String(e))) throw e;
+    if (process.env.VIGIA_DEBUG) console.error(`vigia: GITHUB_TOKEN no tiene acceso a ${repo}; uso la sesión de gh`);
+    return fetchGithubRepo(repo, gh, f);
   }
 }
 

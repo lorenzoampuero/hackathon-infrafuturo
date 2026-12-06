@@ -1,14 +1,119 @@
 {
   "repo": "lorenzoampuero/vigia-demo-clinica-andes",
   "commit": "3a8989be97df0013e3349e8a9f1821bc81d893b7",
-  "ranAt": "2026-12-06T02:57:11.211Z",
+  "ranAt": "2026-12-06T03:34:26.733Z",
   "company": {
     "name": "Clínica Andes SpA (demo)",
     "sme": false
   },
   "engine": {
-    "store": "local-bm25",
-    "providers": []
+    "store": "memoria+mistral-embed",
+    "providers": [
+      "mistral"
+    ]
+  },
+  "official": {
+    "provider": "croma",
+    "errors": [],
+    "laws": [
+      {
+        "law": "cl-21719",
+        "name": "Ley 21719",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1209272",
+        "asOf": "2026-11-04T11:01:50.650Z",
+        "versionDate": "2026-12-01",
+        "complete": false,
+        "articles": [
+          {
+            "articleId": "cl-21719:14-quinquies",
+            "article": "14 quinquies",
+            "found": 10,
+            "total": 10,
+            "status": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:14-sexies",
+            "article": "14 sexies",
+            "found": 7,
+            "total": 7,
+            "status": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:16-bis",
+            "article": "16 bis",
+            "found": 14,
+            "total": 14,
+            "status": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:34-ter",
+            "article": "34 ter",
+            "found": 0,
+            "total": 15,
+            "status": "no_disponible"
+          },
+          {
+            "articleId": "cl-21719:34-quáter",
+            "article": "34 quáter",
+            "found": 0,
+            "total": 13,
+            "status": "no_disponible"
+          },
+          {
+            "articleId": "cl-21719:35",
+            "article": "35",
+            "found": 0,
+            "total": 7,
+            "status": "no_disponible"
+          }
+        ]
+      },
+      {
+        "law": "br-lgpd",
+        "name": "Lei nº 13.709, de 14 de agosto de 2018",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm",
+        "asOf": "2026-12-05T09:35:03.207Z",
+        "versionDate": null,
+        "complete": true,
+        "articles": [
+          {
+            "articleId": "br-lgpd:6",
+            "article": "6",
+            "found": 13,
+            "total": 13,
+            "status": "confirmada"
+          },
+          {
+            "articleId": "br-lgpd:11",
+            "article": "11",
+            "found": 16,
+            "total": 24,
+            "status": "confirmada"
+          },
+          {
+            "articleId": "br-lgpd:46",
+            "article": "46",
+            "found": 3,
+            "total": 3,
+            "status": "confirmada"
+          },
+          {
+            "articleId": "br-lgpd:48",
+            "article": "48",
+            "found": 12,
+            "total": 12,
+            "status": "confirmada"
+          },
+          {
+            "articleId": "br-lgpd:52",
+            "article": "52",
+            "found": 24,
+            "total": 33,
+            "status": "confirmada"
+          }
+        ]
+      }
+    ]
   },
   "items": [
     {
@@ -24,7 +129,7 @@
           "CL"
         ],
         "sensitive": true,
-        "detectedAt": "2026-12-06T02:57:11.160Z"
+        "detectedAt": "2026-12-06T03:34:25.522Z"
       },
       "exposures": [
         {
@@ -48,10 +153,51 @@
             "articleId": "cl-21719:14-quinquies",
             "law": "cl-21719",
             "label": "Ley 21.719 (Chile), art. 14 quinquies",
-            "quote": "El responsable de datos debe adoptar las medidas necesarias para resguardar el cumplimiento del principio de seguridad establecido en esta ley, considerando el estado actual de la técnica y los costos de aplicación, junto con la naturaleza, alcance, contexto y fines del tratamiento, así como la probabilidad de los riesgos y la gravedad de sus efectos en relación con el tipo de datos tratados.",
-            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "quote": "Las medidas aplicadas por el responsable deben asegurar la confidencialidad, integridad, disponibilidad y resiliencia de los sistemas de tratamiento de datos.",
+            "reason": "El log expone datos personales sin cifrar, vulnerando la confidencialidad exigida para los sistemas de tratamiento.",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:35",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 35",
+            "quote": "Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.",
+            "reason": "Al tratarse de datos sensibles expuestos en logs, califica como infracción gravísima sujeta a multa de hasta 20.000 UTM.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "no_disponible"
+          },
+          {
+            "articleId": "cl-21719:14-sexies",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 14 sexies",
+            "quote": "El responsable deberá reportar a la Agencia, por los medios más expeditos posibles y sin dilaciones indebidas, las vulneraciones a las medidas de seguridad que ocasionen la destrucción, filtración, pérdida o alteración accidental o ilícita de los datos personales que trate o la comunicación o acceso no autorizados a dichos datos, cuando exista un riesgo razonable para los derechos y libertades de los titulares.",
+            "reason": "La filtración de datos sensibles en logs constituye una vulneración de seguridad que debe reportarse a la Agencia si existe riesgo para los titulares.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:34-ter",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 34 ter",
+            "quote": "Vulnerar o infringir las obligaciones de seguridad en el tratamiento de los datos personales establecidas en el artículo 14 quinquies.",
+            "reason": "Imprimir datos personales en logs vulnera las obligaciones de seguridad del artículo 14 quinquies, configurando infracción grave.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "no_disponible"
+          },
+          {
+            "articleId": "cl-21719:34-quáter",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 34 quáter",
+            "quote": "Vulnerar el deber de secreto o confidencialidad sobre los datos personales sensibles y datos personales relativos a la comisión y sanción de infracciones penales, civiles, administrativas y disciplinarias.",
+            "reason": "Exponer en logs datos sensibles como el diagnóstico vulnera el deber de confidencialidad sobre datos personales sensibles, siendo infracción gravísima.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "no_disponible"
           },
           {
             "articleId": "cl-21719:35",
@@ -60,11 +206,12 @@
             "quote": "c) Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.",
             "reason": "Fija la multa del tramo que aplica (gravisima).",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
+            "status": "verified",
+            "live": "no_disponible"
           }
         ],
-        "provider": "local",
-        "store": "local-bm25",
+        "provider": "mistral",
+        "store": "memoria+mistral-embed",
         "rejected": 0
       }
     },
@@ -85,7 +232,7 @@
           "BR"
         ],
         "sensitive": true,
-        "detectedAt": "2026-12-06T02:57:11.160Z"
+        "detectedAt": "2026-12-06T03:34:25.522Z"
       },
       "exposures": [
         {
@@ -124,27 +271,60 @@
             "law": "cl-21719",
             "label": "Ley 21.719 (Chile), art. 14 quinquies",
             "quote": "El responsable de datos debe adoptar las medidas necesarias para resguardar el cumplimiento del principio de seguridad establecido en esta ley, considerando el estado actual de la técnica y los costos de aplicación, junto con la naturaleza, alcance, contexto y fines del tratamiento, así como la probabilidad de los riesgos y la gravedad de sus efectos en relación con el tipo de datos tratados.",
-            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "reason": "Exige adoptar medidas de seguridad para proteger datos personales contra accesos no autorizados, como los RUT y datos de salud expuestos en el archivo CSV del repositorio.",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
           },
           {
             "articleId": "cl-21719:35",
             "law": "cl-21719",
             "label": "Ley 21.719 (Chile), art. 35",
             "quote": "c) Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.",
-            "reason": "Fija la multa del tramo que aplica (gravisima).",
+            "reason": "La exposición de datos sensibles de salud junto a identificadores reales en código constituye una infracción gravísima sancionable con multa.",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
+            "status": "verified",
+            "live": "no_disponible"
           },
           {
             "articleId": "br-lgpd:46",
             "law": "br-lgpd",
             "label": "LGPD (Brasil), art. 46",
             "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
-            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "reason": "Obliga a adoptar medidas técnicas para proteger datos personales de accesos no autorizados, aplicable a la filtración de PII en archivos de prueba del repositorio.",
             "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "br-lgpd:52",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 52",
+            "quote": "V - bloqueio dos dados pessoais a que se refere a infração até a sua regularização;",
+            "reason": "Establece la sanción de bloqueo de los datos personales expuestos hasta su regularización, aplicable a los identificadores y datos de salud en el CSV.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:16-bis",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 16 bis",
+            "quote": "Si se cumple lo dispuesto en el inciso primero del artículo 16, los datos personales relativos a la salud del titular, así como aquéllos relativos al perfil biológico del titular, tales como los datos genéticos, proteómicos o metabólicos, sólo podrán ser tratados para los fines previstos por las leyes especiales en materia sanitaria.",
+            "reason": "Restringe el tratamiento de datos de salud a fines específicos de leyes sanitarias, prohibiendo su uso en fixtures de prueba sin autorización legal.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "br-lgpd:11",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 11",
+            "quote": "I - quando o titular ou seu responsável legal consentir, de forma específica e destacada, para finalidades específicas;",
+            "reason": "Exige consentimiento específico y destacado para tratar datos sensibles de salud, ausente en el hallazgo de datos reales en archivos de prueba.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified",
+            "live": "confirmada"
           },
           {
             "articleId": "br-lgpd:52",
@@ -153,11 +333,12 @@
             "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
             "reason": "Fija la multa del tramo que aplica (52.II).",
             "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
           }
         ],
-        "provider": "local",
-        "store": "local-bm25",
+        "provider": "mistral",
+        "store": "memoria+mistral-embed",
         "rejected": 0
       }
     },
@@ -175,7 +356,7 @@
           "BR"
         ],
         "sensitive": false,
-        "detectedAt": "2026-12-06T02:57:11.160Z"
+        "detectedAt": "2026-12-06T03:34:25.522Z"
       },
       "exposures": [
         {
@@ -214,9 +395,50 @@
             "law": "cl-21719",
             "label": "Ley 21.719 (Chile), art. 14 quinquies",
             "quote": "Las medidas aplicadas por el responsable deben asegurar la confidencialidad, integridad, disponibilidad y resiliencia de los sistemas de tratamiento de datos.",
-            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "reason": "Exige medidas que aseguren la confidencialidad, vulnerada al exponer una credencial en texto plano en un repositorio.",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:35",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 35",
+            "quote": "Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.",
+            "reason": "Establece la multa aplicable a infracciones graves como la exposición de credenciales sin cifrar.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "no_disponible"
+          },
+          {
+            "articleId": "br-lgpd:46",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 46",
+            "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
+            "reason": "Obliga a adoptar medidas técnicas contra accesos no autorizados, incumplidas al dejar credenciales en el código.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:14-sexies",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 14 sexies",
+            "quote": "El responsable deberá reportar a la Agencia, por los medios más expeditos posibles y sin dilaciones indebidas, las vulneraciones a las medidas de seguridad que ocasionen la destrucción, filtración, pérdida o alteración accidental o ilícita de los datos personales que trate o la comunicación o acceso no autorizados a dichos datos, cuando exista un riesgo razonable para los derechos y libertades de los titulares.",
+            "reason": "Impone reportar vulneraciones de seguridad que permitan acceso no autorizado, como una credencial filtrada en el repo.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "br-lgpd:48",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 48",
+            "quote": "O controlador deverá comunicar à autoridade nacional e ao titular a ocorrência de incidente de segurança que possa acarretar risco ou dano relevante aos titulares.",
+            "reason": "Exige comunicar incidentes de seguridad que generen riesgo para los titulares, aplicable a secretos expuestos.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified",
+            "live": "confirmada"
           },
           {
             "articleId": "cl-21719:35",
@@ -225,16 +447,8 @@
             "quote": "b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.",
             "reason": "Fija la multa del tramo que aplica (grave).",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
-          },
-          {
-            "articleId": "br-lgpd:46",
-            "law": "br-lgpd",
-            "label": "LGPD (Brasil), art. 46",
-            "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
-            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
-            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
-            "status": "verified"
+            "status": "verified",
+            "live": "no_disponible"
           },
           {
             "articleId": "br-lgpd:52",
@@ -243,12 +457,13 @@
             "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
             "reason": "Fija la multa del tramo que aplica (52.II).",
             "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
           }
         ],
-        "provider": "local",
-        "store": "local-bm25",
-        "rejected": 0
+        "provider": "mistral",
+        "store": "memoria+mistral-embed",
+        "rejected": 1
       }
     },
     {
@@ -265,7 +480,7 @@
           "BR"
         ],
         "sensitive": false,
-        "detectedAt": "2026-12-06T02:57:11.160Z",
+        "detectedAt": "2026-12-06T03:34:25.522Z",
         "severity": "high"
       },
       "exposures": [
@@ -304,10 +519,61 @@
             "articleId": "cl-21719:14-quinquies",
             "law": "cl-21719",
             "label": "Ley 21.719 (Chile), art. 14 quinquies",
-            "quote": "Ante la ocurrencia de un incidente de seguridad, y en caso de controversia judicial o administrativa, corresponderá al responsable acreditar la existencia y el funcionamiento de las medidas de seguridad adoptadas en base a los niveles de riesgo y a la tecnología disponible.",
-            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "quote": "Asimismo, deberán evitar la alteración, destrucción, pérdida, tratamiento o acceso no autorizado.",
+            "reason": "El bypass de permisos configura un acceso no autorizado que vulnera el deber de seguridad del responsable.",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:34-ter",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 34 ter",
+            "quote": "j) Vulnerar o infringir las obligaciones de seguridad en el tratamiento de los datos personales establecidas en el artículo 14 quinquies.",
+            "reason": "El hallazgo de permisos bypasseados constituye una infracción grave por vulnerar las obligaciones de seguridad.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "no_disponible"
+          },
+          {
+            "articleId": "cl-21719:14-sexies",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 14 sexies",
+            "quote": "El responsable deberá reportar a la Agencia, por los medios más expeditos posibles y sin dilaciones indebidas, las vulneraciones a las medidas de seguridad que ocasionen la destrucción, filtración, pérdida o alteración accidental o ilícita de los datos personales que trate o la comunicación o acceso no autorizados a dichos datos, cuando exista un riesgo razonable para los derechos y libertades de los titulares.",
+            "reason": "El acceso no autorizado mediante bypass de permisos debe ser reportado a la Agencia cuando exista riesgo para los titulares.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:35",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 35",
+            "quote": "Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.",
+            "reason": "La vulneración de seguridad por bypass de permisos configura una infracción grave sancionable con multa.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "no_disponible"
+          },
+          {
+            "articleId": "br-lgpd:46",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 46",
+            "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
+            "reason": "El bypass de permisos constituye un acesso não autorizado que viola el deber de adoptar medidas de seguridad técnicas y administrativas.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "br-lgpd:52",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 52",
+            "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
+            "reason": "El acceso não autorizado por bypass de permisos puede ser sancionado con multa de hasta 2% del faturamento anual.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified",
+            "live": "confirmada"
           },
           {
             "articleId": "cl-21719:35",
@@ -316,29 +582,12 @@
             "quote": "b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.",
             "reason": "Fija la multa del tramo que aplica (grave).",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
-          },
-          {
-            "articleId": "br-lgpd:46",
-            "law": "br-lgpd",
-            "label": "LGPD (Brasil), art. 46",
-            "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
-            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
-            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
-            "status": "verified"
-          },
-          {
-            "articleId": "br-lgpd:52",
-            "law": "br-lgpd",
-            "label": "LGPD (Brasil), art. 52",
-            "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
-            "reason": "Fija la multa del tramo que aplica (52.II).",
-            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
-            "status": "verified"
+            "status": "verified",
+            "live": "no_disponible"
           }
         ],
-        "provider": "local",
-        "store": "local-bm25",
+        "provider": "mistral",
+        "store": "memoria+mistral-embed",
         "rejected": 0
       }
     },
@@ -356,7 +605,7 @@
           "BR"
         ],
         "sensitive": false,
-        "detectedAt": "2026-12-06T02:57:11.160Z",
+        "detectedAt": "2026-12-06T03:34:25.522Z",
         "severity": "high"
       },
       "exposures": [
@@ -395,41 +644,55 @@
             "articleId": "cl-21719:14-quinquies",
             "law": "cl-21719",
             "label": "Ley 21.719 (Chile), art. 14 quinquies",
-            "quote": "Ante la ocurrencia de un incidente de seguridad, y en caso de controversia judicial o administrativa, corresponderá al responsable acreditar la existencia y el funcionamiento de las medidas de seguridad adoptadas en base a los niveles de riesgo y a la tecnología disponible.",
-            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "quote": "Asimismo, deberán evitar la alteración, destrucción, pérdida, tratamiento o acceso no autorizado.",
+            "reason": "El acceso irrestricto a shell vulnera la obligación de evitar accesos no autorizados y adoptar medidas de seguridad adecuadas.",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
+          },
+          {
+            "articleId": "cl-21719:34-ter",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 34 ter",
+            "quote": "j) Vulnerar o infringir las obligaciones de seguridad en el tratamiento de los datos personales establecidas en el artículo 14 quinquies.",
+            "reason": "Configurar un agente con shell sin restricciones constituye una infracción grave por vulnerar las obligaciones de seguridad del art. 14 quinquies.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified",
+            "live": "no_disponible"
           },
           {
             "articleId": "cl-21719:35",
             "law": "cl-21719",
             "label": "Ley 21.719 (Chile), art. 35",
             "quote": "b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.",
-            "reason": "Fija la multa del tramo que aplica (grave).",
+            "reason": "Al tratarse de una infracción grave por vulneración de seguridad, corresponde la sanción de multa prevista para este tipo de infracciones.",
             "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
-            "status": "verified"
+            "status": "verified",
+            "live": "no_disponible"
           },
           {
             "articleId": "br-lgpd:46",
             "law": "br-lgpd",
             "label": "LGPD (Brasil), art. 46",
             "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
-            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "reason": "El agente con acceso irrestricto incumple el deber de adoptar medidas técnicas aptas para proteger los datos contra accesos no autorizados.",
             "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
           },
           {
             "articleId": "br-lgpd:52",
             "law": "br-lgpd",
             "label": "LGPD (Brasil), art. 52",
             "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
-            "reason": "Fija la multa del tramo que aplica (52.II).",
+            "reason": "La infracción a las normas de seguridad por acceso no autorizado está sujeta a la sanción administrativa de multa simple prevista en este artículo.",
             "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
-            "status": "verified"
+            "status": "verified",
+            "live": "confirmada"
           }
         ],
-        "provider": "local",
-        "store": "local-bm25",
+        "provider": "mistral",
+        "store": "memoria+mistral-embed",
         "rejected": 0
       }
     },
@@ -447,14 +710,14 @@
           "BR"
         ],
         "sensitive": false,
-        "detectedAt": "2026-12-06T02:57:11.160Z",
+        "detectedAt": "2026-12-06T03:34:25.522Z",
         "severity": "medium"
       },
       "exposures": [],
       "legal": {
         "citations": [],
         "provider": "local",
-        "store": "local-bm25",
+        "store": "memoria+mistral-embed",
         "rejected": 0
       }
     },
@@ -472,14 +735,14 @@
           "BR"
         ],
         "sensitive": false,
-        "detectedAt": "2026-12-06T02:57:11.160Z",
+        "detectedAt": "2026-12-06T03:34:25.522Z",
         "severity": "low"
       },
       "exposures": [],
       "legal": {
         "citations": [],
         "provider": "local",
-        "store": "local-bm25",
+        "store": "memoria+mistral-embed",
         "rejected": 0
       }
     }

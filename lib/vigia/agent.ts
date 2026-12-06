@@ -57,7 +57,9 @@ const PRIOS: Prioridad[] = ["alta", "media", "baja"];
 export class AnomalyWatch {
   private seen = new Map<string, Array<{ t: number; r: EvidenceRecord }>>();
   private fired = new Map<string, number>();
-  constructor(private limit = 3, private windowMs = 10 * 60_000) {}
+  constructor(readonly limit = 3, private windowMs = 10 * 60_000) {}
+  /** Cuántos datos frenados lleva la sesión dentro de la ventana. */
+  count(session: string): number { return this.seen.get(session || "sin-sesion")?.length ?? 0; }
   /** Devuelve la ráfaga (sesión, cuántos y los registros) cuando cruza el umbral; una vez por ventana. */
   observe(r: EvidenceRecord): { sesion: string; cuenta: number; registros: EvidenceRecord[] } | null {
     if (r.action !== "block_prompt" && r.action !== "deny_tool") return null;
@@ -164,7 +166,9 @@ export async function act(ctx: AgentCtx, ev: AgentEvent, t: Triage, issue: { id:
     out.archivo = file;
   }
   logLine(ctx, { ts: new Date().toISOString(), fuente: ev.fuente, repo: ev.repo ?? null, resumen: maskIdentifiers(ev.resumen).text, triage: t, resultado: out });
-  ctx.log?.(`[${t.motor}] ${ev.fuente} → ${t.accion} (${t.prioridad}) ${out.issue ? (out.nuevo ? `issue nuevo ${out.issue}` : `ya existía ${out.issue}`) : out.archivo ? `→ ${out.archivo}` : ""}${out.error ? ` · error: ${out.error}` : ""}`);
+  const ACC: Record<Accion, string> = { abrir_issue: "ABRE ISSUE", avisar: "avisa al equipo", registrar: "lo registra", ignorar: "lo ignora" };
+  const res = out.issue ? (out.nuevo ? `issue nuevo → ${out.issue}` : `ya había issue → ${out.issue}`) : out.archivo ? "aviso guardado en .vigia/acciones" : "queda en la bitácora";
+  ctx.log?.(`[${t.motor}] ${ev.fuente}: ${ACC[t.accion]} (prioridad ${t.prioridad})\n      piensa: ${t.resumen}\n      → ${res}${out.error ? ` · error: ${out.error}` : ""}`);
   return out;
 }
 
@@ -250,6 +254,7 @@ export async function patrolAndAct(ctx: AgentCtx, repo: string): Promise<{ repor
 export async function handleGuardia(ctx: AgentCtx, watch: AnomalyWatch, rec: EvidenceRecord): Promise<Resultado> {
   const anomalia = watch.observe(rec);
   const kinds = [...new Set(rec.hits.map((h) => h.kind))];
+  ctx.log?.(`Guardia frenó ${kinds.join(", ")} en ${rec.tool ?? rec.event} · ráfaga en esta sesión: ${watch.count(rec.session ?? "")} de ${watch.limit}${anomalia ? " → ACTIVIDAD INUSUAL" : ""}`);
   const laws = rec.laws.map(lawName);
   if (anomalia) {
     const all = anomalia.registros;

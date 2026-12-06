@@ -1,60 +1,54 @@
-# Slides para Canva · Vigía (6 slides)
+# Slides para Canva · Vigía (7 slides)
 
-Pensadas para hablar encima en 3 minutos, no para leer. Poco texto, letra grande. Al terminar: *Compartir* → "Cualquier persona con el enlace" → *Puede ver*, y pruébalo en una ventana de incógnito. Ese link va en la entrega y en el post.
-
-## Capturas que tienes que tomar antes
-
-1. **Freno del mensaje:** la terminal con `🛡 Vigía frenó tu mensaje: traía 1 RUT. El modelo no lo vio.`
-2. **Freno del envío con el link:** `🛡 Vigía frenó el envío: 1 RUT iba a localhost…` y `El agente de Vigía ya abrió el issue #N`.
-3. **El issue en GitHub:** título, "Lectura del agente" y el checklist "Qué hacer".
-4. **El PR #13:** el diff de una línea (`${paciente.rut}` → `[rut omitido]`) y "Verificado".
-5. **La terminal del agente:** `INTENTO DE ENVÍO → ABRE ISSUE` con lo que pensó Mistral.
+Van en el mismo orden que el guion de [PITCH.md](../PITCH.md). Son para hablar encima, no para leer: poco texto y letra grande. Las cifras grandes van en un color fuerte. Al terminar: *Compartir* → "Cualquier persona con el enlace" → *Puede ver*, y pruébalo en una ventana de incógnito. Ese link va en la entrega, en el post y en el QR de la última slide.
 
 ---
 
-## Slide 1 · Portada
+## Slide 1 · El problema (0:00–0:15)
 
-- **Título:** Vigía
-- **Frase:** Dale manos a tu agente de IA sin que los datos de tus pacientes salgan de la empresa.
-- **Pie:** Track 05 · Infraestructura y Dev Tools · Hack Infra Futuro 2026
-- Visual: fondo oscuro, un escudo o una mano con guante.
+- **Cifra gigante:** $1.456.000.000
+- **Título:** Un RUT en el chat de tu IA.
+- **Debajo, chico:** Hasta 20.000 UTM por infracción gravísima · Ley 21.719, art. 35 · Brasil (LGPD): hasta R$ 50 M, ya vigente
+- **Pie:** 1 de cada 5 empresas ya tuvo una filtración por IA no controlada (IBM, 2025)
 
-## Slide 2 · El problema
+## Slide 2 · La solución (0:15–0:30)
 
-- **Título:** Un log pegado en el chat. Un `curl` que arma la IA.
-- **Texto (3 líneas):**
-  - El diagnóstico de María termina en el servidor de un modelo o en una API que nadie revisó.
-  - LGPD (Brasil), hoy: hasta **R$ 50 millones** por infracción.
-  - Ley 21.719 (Chile), desde 2027: hasta **$1.456 millones**.
-- Visual: un chat con un RUT y una flecha hacia "afuera".
+- **Título:** Vigía frena el dato en 0,3 segundos.
+- **Tres palabras grandes, con íconos:** Frena · Avisa · Arregla
+- **Debajo:** US$ 15 por desarrollador al mes
+- **Pie:** 1 multa = 390 años de Vigía para un equipo de 20 personas
 
-## Slide 3 · Qué es Vigía
+## Slide 3 · Cómo funciona (0:30–0:45)
 
-- **Título:** Un firewall para las herramientas del agente, que conoce la ley.
-- **Diagrama de 3 cajas, izquierda a derecha:**
-  1. **Guardia:** frena el dato en el mensaje y en cada acción del agente (`curl`, web, MCP).
-  2. **Agente de fondo:** decide con Mistral y abre el issue solo.
-  3. **Las manos:** abre el PR con el arreglo, verificado. Una persona solo mergea.
-- **Pie:** Se instala con un comando: `vigia install`.
+- El video `vigia-60s.mp4`, **sin sonido**, desde el segundo 0:09.
+- **Título arriba, chico:** Un guardia para tu agente de IA. Se instala con un comando.
 
-## Slide 4 · Funciona (respaldo de la demo)
+## Slide 4 · Comparativa (1:45–2:05)
 
-- **Título:** En vivo, en menos de un minuto.
-- Capturas 1, 2 y 3 en fila, con una flecha entre cada una.
-- **Pie:** El agente abrió el issue en segundos, sin el dato.
+| | **Vigía** | GitHub Secret Protection | Nightfall | Microsoft Purview |
+|---|---|---|---|---|
+| Precio | **US$ 15 / dev / mes** | US$ 19 / dev / mes | A cotizar | US$ 12 / usuario + Microsoft 365 |
+| Frena dentro del agente | ✅ | ❌ (al subir código) | ✅ (API que hay que integrar) | Solo apps de Microsoft |
+| Ley de Chile y Brasil, con multa | ✅ | ❌ | ❌ | ❌ |
+| Propone el arreglo | ✅ | Solo Code Security (US$ 30) | ❌ | ❌ |
 
-## Slide 5 · No se queda en avisar
+## Slide 5 · Modelo económico (2:05–2:30)
 
-- **Título:** De "te aviso" a "ya lo arreglé, revísalo".
-- Captura 4 (el PR #13), grande.
-- **Texto:** 3 PRs reales: el log con RUT, el CSV de pacientes y la contraseña escrita. Cada uno verificado: Vigía vuelve a revisar el repo y el problema desaparece.
+- **Tres columnas:**
+  - **Libre · US$ 0:** el guardia en el computador de cada dev.
+  - **Equipo · US$ 15 / dev / mes:** avisos en GitHub, arreglos verificados, revisión diaria, multas.
+  - **Regulado · US$ 29 / dev / mes:** más expediente para el abogado, registro de IA y auditoría.
+- **Pie:** Entramos gratis por el desarrollador. Empezamos por salud en Chile (10 meses para la ley) y Brasil (ya multa).
 
-## Slide 6 · Por qué no es trivial, y cierre
+## Slide 6 · Por qué no es trivial (2:30–2:48)
 
-- **Título:** La IA no decide la multa ni escribe el arreglo.
-- **3 puntos:**
-  - Tres puntos del ciclo del agente; entiende comandos en Bash y PowerShell.
-  - El dato nunca sale, ni hacia nosotros: huella con sal, todo enmascarado.
-  - Reglas + Mistral elige la cita + verificador + Croma confirma que está vigente.
-- **Cierre grande:** Vigía: tu agente con manos, sin miedo. Se instala el lunes.
-- **Pie:** Mistral · Croma · Velum Labs (Inkling)
+- Tres enganches en el agente: entiende comandos reales, no solo texto.
+- El dato nunca sale, ni hacia nosotros.
+- Reglas verificadas contra la ley oficial, no la IA, deciden la multa y el arreglo. 150 pruebas automáticas.
+
+## Slide 7 · Cierre (2:48–3:00)
+
+- **Título:** Vigía · Dale manos a tu agente, sin miedo.
+- **Debajo:** $1.456 millones vs. US$ 15 al mes. Se instala el lunes.
+- **QR** del link público de esta presentación (Canva: Apps → "QR code").
+- **Pie:** Track 05 · Hack Infra Futuro 2026 · Mistral · Croma · Velum Labs

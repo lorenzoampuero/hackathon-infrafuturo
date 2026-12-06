@@ -14,6 +14,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { join } from "node:path";
 import { maskIdentifiers } from "./detect/identifiers";
+import { PANEL_HTML, panelEvents } from "./panel";
 import { formatMoney, type CompanyProfile } from "./fines";
 import type { EvidenceRecord } from "./guardia/evidence";
 import { LAWS, type LawId } from "./laws";
@@ -192,6 +193,13 @@ export async function openFixPR(ctx: AgentCtx, repo: string, title: string, a: A
   return { url: pr.html_url, nuevo: true };
 }
 
+/** Lo que el panel necesita de un evento de Guardia: tipos de dato y herramienta, nunca el dato. */
+function panelDatos(ev: AgentEvent) {
+  if (ev.fuente !== "guardia" && ev.fuente !== "anomalia") return undefined;
+  const d = (ev.datos ?? {}) as Record<string, unknown>;
+  return { accion: d.accion, herramienta: d.herramienta, tiposDeDato: d.tiposDeDato };
+}
+
 function logLine(ctx: AgentCtx, entry: unknown) {
   mkdirSync(join(ctx.work, ".vigia"), { recursive: true });
   appendFileSync(join(ctx.work, ".vigia", "agente.jsonl"), JSON.stringify(entry) + "\n", "utf8");
@@ -215,7 +223,7 @@ export async function act(ctx: AgentCtx, ev: AgentEvent, t: Triage, issue: { id:
     writeFileSync(file, `# ${issue.title}\n\n${issue.body}\n`, "utf8");
     out.archivo = file;
   }
-  logLine(ctx, { ts: new Date().toISOString(), fuente: ev.fuente, repo: ev.repo ?? null, resumen: maskIdentifiers(ev.resumen).text, triage: t, resultado: out });
+  logLine(ctx, { ts: new Date().toISOString(), fuente: ev.fuente, repo: ev.repo ?? null, resumen: maskIdentifiers(ev.resumen).text, datos: panelDatos(ev), triage: t, resultado: out });
   const ACC: Record<Accion, string> = { abrir_issue: "ABRE ISSUE", avisar: "avisa al equipo", registrar: "lo registra", ignorar: "lo ignora" };
   const res = out.issue ? (out.nuevo ? `issue nuevo → ${out.issue}` : `ya había issue → ${out.issue}`) : out.archivo ? "aviso guardado en .vigia/acciones" : "queda en la bitácora";
   ctx.log?.(`[${t.motor}] ${ev.fuente}: ${ACC[t.accion]} (prioridad ${t.prioridad})\n      piensa: ${t.resumen}\n      → ${res}${out.error ? ` · error: ${out.error}` : ""}`);
@@ -434,6 +442,12 @@ export function startAgent(ctx: AgentCtx, opts: { port: number; host: string; se
       const path = new URL(req.url ?? "/", "http://vigia").pathname;
       if (req.method === "GET" && path === "/salud") {
         return send(res, 200, { ok: true, motor: [...ctx.providers.map((p): string => p.name), "reglas"], croma: Boolean(process.env.CROMA_API_KEY), github: ctx.tokens.length > 0, repoIssues: ctx.issueRepo ?? null });
+      }
+      if (req.method === "GET" && (path === "/" || path === "/panel" || path === "/panel/datos")) {
+        if (!isLocal(req)) return send(res, 403, { error: "solo desde este computador" });
+        if (path === "/panel/datos") return send(res, 200, panelEvents(ctx.work));
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+        return res.end(PANEL_HTML);
       }
       if (req.method !== "POST") return send(res, 404, { error: "no existe" });
       const raw = await readBody(req);

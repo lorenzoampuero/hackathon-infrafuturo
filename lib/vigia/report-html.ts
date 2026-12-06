@@ -1,6 +1,8 @@
 /** Pantalla de la patrulla: HTML autocontenido generado desde el informe real. */
 import { formatMoney, type Exposure } from "./fines";
 import { liveLabel } from "./expediente";
+import type { EvidenceRecord } from "./guardia/evidence";
+import { LAWS, type LawId } from "./laws";
 import type { PatrolReport, ReportItem } from "./run";
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -28,16 +30,55 @@ function itemCard(r: PatrolReport, it: ReportItem) {
     ${it.legal.citations.map((c) => `<blockquote><strong>${esc(c.label)}</strong> — «${esc(c.quote.slice(0, 380))}» <a href="${esc(c.source)}">fuente</a>${liveLabel(r, c) ? `<br><span class="live ${esc(c.live)}">${esc(liveLabel(r, c))}</span>` : ""}</blockquote>`).join("")}
     <p class="muted">Motor: ${esc(it.legal.provider)} · búsqueda: ${esc(it.legal.store)} · citas descartadas: ${it.legal.rejected}</p>
     <p><strong>Para el abogado:</strong> ${esc(it.exposures[0]?.lawyerQuestion ?? "")}</p>
+    <p class="muted">Expediente: <code>vigia expediente ${esc(f.id)}</code> → <a href="expedientes/${esc(f.id)}.skyward.json">Skyward (JSON)</a> · <a href="expedientes/${esc(f.id)}.abogado.md">memo para el abogado</a></p>
   </details>
 </article>`;
 }
 
-export function renderReport(r: PatrolReport): string {
+const ACTION_LABEL: Record<EvidenceRecord["action"], [string, string]> = {
+  block_prompt: ["Prompt bloqueado", "#B91C1C"],
+  deny_tool: ["Envío externo negado", "#B91C1C"],
+  mask_tool_input: ["Escritura enmascarada", "#C2410C"],
+  warn_output: ["Aviso al agente", "#A16207"],
+  allow: ["Permitido", "#475569"],
+};
+
+/** "rut_cl" → "RUT·CL" */
+const kindLabel = (k: string) => { const [a, b] = k.split("_"); return b ? `${a.toUpperCase()}·${b.toUpperCase()}` : k.toUpperCase(); };
+
+/** Lo que frenó Guardia en Claude Code, desde .vigia/evidence.jsonl. Sin datos: solo tipo, país, ley y huella. */
+function guardiaSection(ev: EvidenceRecord[]): string {
+  if (!ev.length) {
+    return `<section class="block"><h2>Guardia en Claude Code</h2><p class="muted">Todavía no hay eventos. Instala Guardia con <code>vigia install</code> y aparecerán aquí.</p></section>`;
+  }
+  const stopped = ev.filter((e) => e.action === "block_prompt" || e.action === "deny_tool").length;
+  const masked = ev.filter((e) => e.action === "mask_tool_input").length;
+  const ids = new Set(ev.flatMap((e) => e.hits.map((h) => h.fingerprint))).size;
+  const laws = [...new Set(ev.flatMap((e) => e.laws))].map((l) => LAWS[l as LawId]?.name ?? l);
+  const rows = [...ev].sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 8).map((e) => {
+    const [label, color] = ACTION_LABEL[e.action];
+    return `<tr><td>${esc(e.ts.slice(0, 16).replace("T", " "))}</td><td>${esc(e.tool ?? e.event)}</td>
+      <td><span class="pill" style="background:${color}">${esc(label)}</span></td>
+      <td>${esc([...new Set(e.hits.map((h) => kindLabel(h.kind)))].join(", "))}</td>
+      <td>${esc(e.laws.map((l) => LAWS[l as LawId]?.name ?? l).join(", "))}</td></tr>`;
+  }).join("");
+  return `<section class="block"><h2>Guardia en Claude Code</h2>
+  <p class="muted">Antes de que el dato salga del computador. Se guarda el tipo, el país, la ley y una huella con sal: nunca el dato.</p>
+  <div class="stats">
+    <div class="stat"><span class="muted">Datos frenados antes de salir</span><b>${stopped}</b><span class="muted">prompts bloqueados y envíos negados</span></div>
+    <div class="stat"><span class="muted">Escrituras enmascaradas</span><b>${masked}</b><span class="muted">el agente pidió confirmación</span></div>
+    <div class="stat"><span class="muted">Identificadores distintos</span><b>${ids}</b><span class="muted">${esc(laws.join(", "))}</span></div>
+  </div>
+  <table><thead><tr><th>Cuándo (UTC)</th><th>Dónde</th><th>Qué hizo</th><th>Dato</th><th>Ley</th></tr></thead><tbody>${rows}</tbody></table>
+</section>`;
+}
+
+export function renderReport(r: PatrolReport, guardia: EvidenceRecord[] = []): string {
   const futura = r.items.flatMap((i) => i.exposures).filter((e) => e.currency === "CLP");
   const maxCl = futura.reduce((m, e) => Math.max(m, e.maxAmount), 0);
   const vigentes = r.items.flatMap((i) => i.exposures).filter((e) => e.status === "vigente");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vigía · Patrulla ${esc(r.repo)}</title>
+<title>Vigía · Reporte ${esc(r.repo)}</title>
 <style>
 body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F6F7F9;color:#0F172A}
 nav{background:#0F172A;color:#fff;padding:16px 40px;display:flex;justify-content:space-between;align-items:center}
@@ -60,9 +101,13 @@ blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid #1D4ED8;backgroun
 a{color:#1D4ED8}
 .resolved{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:14px;font-size:14px}
 .official{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px;font-size:14px}
+h2{margin:12px 0 0;font-size:20px}
+.block{display:flex;flex-direction:column;gap:12px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #E2E8F0}th{background:#F8FAFC;color:#475569;font-weight:600}
 .live{font-size:12px;font-weight:600}.live.confirmada{color:#15803D}.live.distinta{color:#B91C1C}.live.no_disponible{color:#475569}
 </style></head><body>
-<nav><b>Vigía</b><span>Patrulla en solo lectura · ${esc(r.ranAt.slice(0, 16).replace("T", " "))} UTC</span></nav>
+<nav><b>Vigía</b><span>Guardia + Patrulla en solo lectura ·${esc(r.ranAt.slice(0, 16).replace("T", " "))} UTC</span></nav>
 <main>
 <div><span class="muted">${esc(r.company.name)} · ${esc(r.repo)}${r.commit ? ` @ ${esc(r.commit.slice(0, 7))}` : ""}</span>
 <h1>${r.diff.added.length} hallazgo(s) nuevo(s), ${r.diff.kept.length} siguen abiertos, ${r.diff.resolved.length} resueltos</h1></div>
@@ -78,6 +123,8 @@ ${r.official ? `<div class="official"><strong>Fuente oficial al día, vía Croma
     const chg = l.articles.filter((a) => a.status === "distinta").map((a) => a.article);
     return `${esc(l.name)}: ${ok} de ${l.articles.length} artículos iguales al texto vigente${chg.length ? `; <b>cambiaron ${esc(chg.join(", "))}</b>` : ""}${miss.length ? `; Croma no trae ${esc(miss.join(", "))}` : ""}.`;
   }).join(" ")}</div>` : ""}
+${guardiaSection(guardia)}
+<h2>Patrulla en GitHub</h2>
 ${r.diff.resolved.length ? `<div class="resolved">Resuelto desde la patrulla anterior: ${r.diff.resolved.map((x) => esc(x.title)).join("; ")}</div>` : ""}
 ${r.items.map((i) => itemCard(r, i)).join("\n")}
 <p class="muted">Vigía calcula la exposición máxima que permite la ley con el texto oficial (EUR-Lex, LeyChile, Planalto). La calificación final la hace la autoridad y la revisa el abogado.</p>

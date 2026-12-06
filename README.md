@@ -24,7 +24,9 @@ El pitch está en [PITCH.md](PITCH.md). Un ejemplo real de salida está en [docs
 | Mistral busca el artículo y elige la frase | **Probado con la API real.** Rechaza citas inventadas o de un par de palabras. Sin llave usa búsqueda local (BM25) y cita en modo local |
 | Croma confirma la cita contra el texto vigente | **Probado con la API real.** Trae la Ley 21.719 (Ley Chile) y la LGPD (Planalto) al día: 2 créditos por patrulla, una vez al día. Hoy Croma entrega cortada la Ley 21.719 y no trae los arts. 34 ter, 34 quáter y 35: Vigía los marca "no disponible en Croma" y cita la copia oficial descargada |
 | Expediente JSON (Skyward) y memo Markdown (abogado) | Funciona. El formato para Skyward es una propuesta nuestra: Skyward no tiene API pública |
-| Reporte HTML | Funciona |
+| Reporte HTML | Funciona. Un solo reporte con lo que frenó Guardia (`.vigia/evidence.jsonl`), lo que encontró la Patrulla, las citas y los enlaces a cada expediente |
+| Vigía en cada Pull Request (GitHub Action) | **Probado en GitHub:** el [PR de demo](https://github.com/lorenzoampuero/vigia-demo-clinica-andes/pull/1) agrega un CPF en un log y el check queda en rojo, con la línea anotada y la multa LGPD vigente. Lo que ya estaba en `main` se informa sin bloquear |
+| Landing | `landing/index.html`, con el reporte real al lado |
 | Patrulla de AWS y Azure, alerta por voz (ElevenLabs), PDF | **Siguiente paso.** No está construido |
 
 ## Lo que viene de Fencia
@@ -59,10 +61,16 @@ node dist/vigia.mjs install C:\ruta\al\proyecto
 # Patrulla de un repo (usa GITHUB_TOKEN o la sesión de gh)
 node dist/vigia.mjs patrol owner/repo --empresa "Clínica Andes SpA"
 
-# Reporte HTML y expediente de un hallazgo
+# Reporte HTML (Guardia + Patrulla) y expediente de un hallazgo
 node dist/vigia.mjs report
 node dist/vigia.mjs expediente <id>
+
+# En un PR: patrulla la rama base y luego el PR; solo lo nuevo con multa pone el check en rojo
+node dist/vigia.mjs patrol --dir base --repo owner/repo --commit <sha-base>
+node dist/vigia.mjs patrol --dir head --repo owner/repo --commit <sha-pr> --ci
 ```
+
+El workflow listo para copiar está en el repo de demo: `.github/workflows/vigia.yml`. Usa la copia de Vigía de la rama base, así un PR no puede cambiar a su propio auditor. `MISTRAL_API_KEY` y `CROMA_API_KEY` van como secrets del repo y son opcionales.
 
 Para activar los sponsors, copia `.env.example` a `.env` y llena `MISTRAL_API_KEY` y `CROMA_API_KEY` (de platform.usecroma.com/keys). Claude y DeepSeek sirven de respaldo si Mistral falla. Si `GITHUB_TOKEN` no tiene acceso al repo, Vigía usa la sesión de `gh`.
 

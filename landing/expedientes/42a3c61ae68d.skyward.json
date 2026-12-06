@@ -1,0 +1,40 @@
+{
+  "format": "vigia.skyward-evidence/v0 (propuesta)",
+  "control": {
+    "id": "VIGIA-AGENT_EXCESSIVE_ACCESS",
+    "title": "Agente anthropic.claude_code: all project mcp enabled (medium)",
+    "frameworks": []
+  },
+  "status": "abierto",
+  "severity": "alta",
+  "detectedAt": "2026-12-06T03:34:25.522Z",
+  "asset": {
+    "repo": "lorenzoampuero/vigia-demo-clinica-andes",
+    "commit": "3a8989be97df0013e3349e8a9f1821bc81d893b7",
+    "location": "lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json"
+  },
+  "evidence": {
+    "masked": "enableAllProjectMcpServers",
+    "identifierCounts": {},
+    "jurisdictions": [
+      "CL",
+      "BR"
+    ],
+    "sensitiveData": false
+  },
+  "legal": {
+    "exposures": [],
+    "citations": [],
+    "engine": {
+      "provider": "local",
+      "store": "memoria+mistral-embed",
+      "rejectedCitations": 0
+    }
+  },
+  "remediation": [
+    "Quitar el modo que salta permisos y limitar los comandos permitidos.",
+    "Conectar el agente a una réplica de solo lectura, no a producción.",
+    "Fijar la versión de los servidores MCP."
+  ],
+  "owner": null
+}

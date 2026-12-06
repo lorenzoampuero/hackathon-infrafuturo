@@ -2,7 +2,7 @@
  * Evidencia de Guardia: una línea JSON por decisión en <proyecto>/.vigia/evidence.jsonl.
  * Solo guarda tipo, país, ley y huella con sal. Nunca el valor del dato ni el texto.
  */
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import type { Decision } from "./core";
@@ -30,6 +30,15 @@ export function toEvidence(d: Decision, sessionId: string | undefined, now: Date
     laws: d.laws,
     hits: d.hits.map(({ kind, jurisdiction, fingerprint, field }) => ({ kind, jurisdiction, fingerprint, field })),
   };
+}
+
+/** Lee <dir>/.vigia/evidence.jsonl. Una línea dañada se salta. */
+export function readEvidence(dir: string): EvidenceRecord[] {
+  const file = join(dir, ".vigia", "evidence.jsonl");
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8").split("\n").filter(Boolean).flatMap((l) => {
+    try { return [JSON.parse(l) as EvidenceRecord]; } catch { return []; }
+  });
 }
 
 export function appendEvidence(dir: string, record: EvidenceRecord): string {

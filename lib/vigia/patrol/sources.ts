@@ -10,6 +10,8 @@ import { isScannable, type RepoFile } from "./scan";
 
 const MAX_FILES = 300;
 const MAX_BYTES = 200_000;
+/** La copia de Vigía que usa el GitHub Action: no se patrulla a sí misma. */
+const OWN = /^\.github\/vigia\//;
 
 function ghToken(): string | null {
   try {
@@ -54,7 +56,7 @@ export async function fetchGithubRepo(repo: string, token: string | null, f: typ
   const ref = (await (await get(`/repos/${repo}/commits/${encodeURIComponent(branch)}`)).json()) as { sha: string };
   const tree = (await (await get(`/repos/${repo}/git/trees/${ref.sha}?recursive=1`)).json()) as { tree: unknown[] };
   const blobs = (tree.tree as Array<{ path: string; type: string; size?: number }>)
-    .filter((t) => t.type === "blob" && (t.size ?? 0) <= MAX_BYTES && (isScannable(t.path) || /(^|\/)\.mcp\.json$|\.claude\/settings/.test(t.path)))
+    .filter((t) => t.type === "blob" && !OWN.test(t.path) && (t.size ?? 0) <= MAX_BYTES && (isScannable(t.path) || /(^|\/)\.mcp\.json$|\.claude\/settings/.test(t.path)))
     .slice(0, MAX_FILES);
   const files: RepoFile[] = [];
   for (const b of blobs) {
@@ -74,6 +76,7 @@ export function readLocalDir(dir: string): RepoFile[] {
       if (st.isDirectory()) walk(p);
       else if (st.size <= MAX_BYTES && out.length < MAX_FILES) {
         const rel = relative(dir, p).replace(/\\/g, "/");
+        if (OWN.test(rel)) continue;
         if (isScannable(rel) || /\.mcp\.json$/.test(rel)) out.push({ path: rel, text: readFileSync(p, "utf8") });
       }
     }

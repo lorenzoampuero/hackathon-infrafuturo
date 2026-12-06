@@ -5,15 +5,17 @@
  * vigia patrol <dueño/repo>          patrulla un repo de GitHub en solo lectura
  * vigia patrol --dir <carpeta>       patrulla una carpeta local
  *     opciones: --empresa "Nombre"  --pyme  --ventas-eur N  --ventas-brl N
+ *     en un PR: --repo <dueño/repo> --commit <sha> --ci  (falla si el PR agrega algo con multa)
  * vigia expediente <id>              escribe el expediente (Skyward JSON + memo del abogado)
  * vigia report                       genera la pantalla HTML del último informe
  * Todo se guarda en .vigia/ de la carpeta actual.
  */
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { ciResult } from "./ci";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { install, uninstall } from "./guardia/install";
-import type { EvidenceRecord } from "./guardia/evidence";
+import { readEvidence, type EvidenceRecord } from "./guardia/evidence";
 import { LAWS, type LawId } from "./laws";
 import { formatMoney, type CompanyProfile } from "./fines";
 import { scanRepo } from "./patrol/scan";
@@ -81,7 +83,8 @@ async function main() {
       const dir = flag("--dir");
       let repo: string, commit: string | null, files;
       if (dir) {
-        repo = `local/${basename(resolve(dir))}`; commit = null; files = readLocalDir(resolve(dir));
+        // --repo da el mismo nombre a dos carpetas (rama base y PR) para compararlas.
+        repo = flag("--repo") ?? `local/${basename(resolve(dir))}`; commit = flag("--commit") ?? null; files = readLocalDir(resolve(dir));
       } else {
         repo = positional[0];
         if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("Uso: vigia patrol <dueño/repo> | --dir <carpeta>");
@@ -124,6 +127,16 @@ async function main() {
           + (report.official ? ` · ${live} confirmada(s) hoy en Croma` : ""));
       }
       console.log(`\nInforme: .vigia/ultimo-informe.json · "vigia report" para la pantalla · "vigia expediente <id>" para el abogado`);
+      if (has("--ci")) {
+        const ci = ciResult(report);
+        for (const a of ci.annotations) console.log(a);
+        if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, ci.markdown + "\n", "utf8");
+        writeFileSync(join(work, ".vigia", "resumen-pr.md"), ci.markdown + "\n", "utf8");
+        if (ci.failing.length) {
+          console.log(`\nVigía: este PR agrega ${ci.failing.length} problema(s) con multa. Check en rojo.`);
+          process.exitCode = 1;
+        } else console.log("\nVigía: nada nuevo con multa en este PR. Check en verde.");
+      }
       break;
     }
     case "expediente": {
@@ -142,8 +155,9 @@ async function main() {
     }
     case "report": {
       const file = join(work, ".vigia", "reporte.html");
-      writeFileSync(file, renderReport(lastReport()), "utf8");
-      console.log(`Pantalla: ${file}`);
+      const guardia = readEvidence(work);
+      writeFileSync(file, renderReport(lastReport(), guardia), "utf8");
+      console.log(`Pantalla: ${file}${guardia.length ? ` (incluye ${guardia.length} evento(s) de Guardia)` : ""}`);
       break;
     }
     default:

@@ -22,8 +22,8 @@ Carla es jefa de TI de una clínica en Santiago que también atiende por telemed
 
 1. `vigia patrol lorenzoampuero/vigia-demo-clinica-andes`: lee el repo real en solo lectura. En pantalla sale la línea de Croma: la LGPD, 5 de 5 artículos iguales al texto vigente de hoy.
 2. Salen 7 hallazgos: el log que imprime RUT y diagnóstico, el CSV con 3 RUT y un CPF, la contraseña en `.mcp.json` y el agente con los permisos desactivados.
-3. Se abre el reporte: 4 exposiciones con multa ya vigente (LGPD) y la mayor exposición futura en Chile.
-4. Se corrige el CSV, se vuelve a patrullar: "1 resuelto".
+3. Se abre el reporte: arriba lo que frenó Guardia en Claude Code (sin el dato), abajo la Patrulla con 4 exposiciones con multa ya vigente (LGPD) y la mayor exposición futura en Chile.
+4. Se abre el [PR #1](https://github.com/lorenzoampuero/vigia-demo-clinica-andes/pull/1): agrega un log de teleconsultas que imprime el CPF. El check de Vigía está en rojo y la línea está anotada con la multa LGPD vigente. Lo que ya estaba en `main` no bloquea el PR.
 
 **1:50–2:15 · El expediente**
 

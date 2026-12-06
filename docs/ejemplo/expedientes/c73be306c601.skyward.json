@@ -1,0 +1,121 @@
+{
+  "format": "vigia.skyward-evidence/v0 (propuesta)",
+  "control": {
+    "id": "VIGIA-AGENT_EXCESSIVE_ACCESS",
+    "title": "Agente anthropic.claude_code: unrestricted shell (high)",
+    "frameworks": [
+      "Ley 21.719 (Chile) · art. 14 quinquies",
+      "LGPD (Brasil) · art. 46"
+    ]
+  },
+  "status": "abierto",
+  "severity": "alta",
+  "detectedAt": "2026-12-06T03:34:25.522Z",
+  "asset": {
+    "repo": "lorenzoampuero/vigia-demo-clinica-andes",
+    "commit": "3a8989be97df0013e3349e8a9f1821bc81d893b7",
+    "location": "lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json"
+  },
+  "evidence": {
+    "masked": "Bash(*)",
+    "identifierCounts": {},
+    "jurisdictions": [
+      "CL",
+      "BR"
+    ],
+    "sensitiveData": false
+  },
+  "legal": {
+    "exposures": [
+      {
+        "law": "Ley 21.719 (Chile)",
+        "qualification": "riesgo de 34 ter j) (grave)",
+        "maxFine": "$728.020.000 CLP",
+        "basis": "10.000 UTM × $72.802 (art. 35)",
+        "status": "exposicion_futura",
+        "enforceableFrom": "2027-10-15"
+      },
+      {
+        "law": "LGPD (Brasil)",
+        "qualification": "art. 46 (segurança)",
+        "maxFine": "R$ 50.000.000",
+        "basis": "tope de R$ 50 M por infracción (art. 52 II); falta la facturación en Brasil para afinar",
+        "status": "vigente",
+        "enforceableFrom": "2021-08-01"
+      }
+    ],
+    "citations": [
+      {
+        "article": "Ley 21.719 (Chile), art. 14 quinquies",
+        "quote": "Asimismo, deberán evitar la alteración, destrucción, pérdida, tratamiento o acceso no autorizado.",
+        "verified": "verified",
+        "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+        "currentText": {
+          "provider": "croma",
+          "status": "confirmada",
+          "asOf": "2026-11-04T11:01:50.650Z",
+          "url": "https://www.bcn.cl/leychile/navegar?idNorma=1209272"
+        }
+      },
+      {
+        "article": "Ley 21.719 (Chile), art. 34 ter",
+        "quote": "j) Vulnerar o infringir las obligaciones de seguridad en el tratamiento de los datos personales establecidas en el artículo 14 quinquies.",
+        "verified": "verified",
+        "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+        "currentText": {
+          "provider": "croma",
+          "status": "no_disponible",
+          "asOf": "2026-11-04T11:01:50.650Z",
+          "url": "https://www.bcn.cl/leychile/navegar?idNorma=1209272"
+        }
+      },
+      {
+        "article": "Ley 21.719 (Chile), art. 35",
+        "quote": "b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.",
+        "verified": "verified",
+        "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+        "currentText": {
+          "provider": "croma",
+          "status": "no_disponible",
+          "asOf": "2026-11-04T11:01:50.650Z",
+          "url": "https://www.bcn.cl/leychile/navegar?idNorma=1209272"
+        }
+      },
+      {
+        "article": "LGPD (Brasil), art. 46",
+        "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
+        "verified": "verified",
+        "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+        "currentText": {
+          "provider": "croma",
+          "status": "confirmada",
+          "asOf": "2026-12-05T09:35:03.207Z",
+          "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm"
+        }
+      },
+      {
+        "article": "LGPD (Brasil), art. 52",
+        "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
+        "verified": "verified",
+        "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+        "currentText": {
+          "provider": "croma",
+          "status": "confirmada",
+          "asOf": "2026-12-05T09:35:03.207Z",
+          "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm"
+        }
+      }
+    ],
+    "engine": {
+      "provider": "mistral",
+      "store": "memoria+mistral-embed",
+      "rejectedCitations": 0
+    }
+  },
+  "remediation": [
+    "Quitar el modo que salta permisos y limitar los comandos permitidos.",
+    "Conectar el agente a una réplica de solo lectura, no a producción.",
+    "Fijar la versión de los servidores MCP."
+  ],
+  "owner": null
+}

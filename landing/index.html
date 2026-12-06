@@ -7,111 +7,122 @@
 /* VOICE: sobria, de mesa de redacción: el producto habla con evidencia, no con adjetivos.
    IDEA: un parte de guardia: lo que se frenó, dónde, con qué ley y cuánto cuesta.
    PICTURE: la terminal de Claude Code frenando un RUT; abajo, el check rojo del PR y el expediente.
-   COLOUR and TYPE: blanco, tinta #121212, rojo #e3120b SOLO para "frenado/multa", pizarra para acciones; Source Serif 4 + Inter.
-   LAYOUT: bandas a todo el ancho; héroe en dos columnas que se apilan bajo 900px; flujo de 4 pasos; precios en 4 columnas. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#55606a,#9fb0ba);--red:light-dark(#d10f09,#ff5a52);--slate:light-dark(#2e6f8e,#7fb6d1);--panel:light-dark(#eef3f5,#16232a);--rule:light-dark(#d5dde1,#2a3a42);--ok:light-dark(#1d7a3a,#7bd389);--term:#0d1418;--termink:#d9e3e8}
+   COLOUR and TYPE: blanco, tinta #121212, rojo SOLO para "frenado/multa", pizarra para acciones; Source Serif 4 + Inter, mono solo para código.
+   LAYOUT: bandas a todo el ancho; héroe en dos columnas que se apilan bajo 900px; flujo de 4 pasos; precios en 4 columnas; contacto al final. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#55606a,#9fb0ba);--red:light-dark(#c40d07,#ff6b63);--redink:light-dark(#9e0a05,#ff8a84);--amb:light-dark(#6b4700,#f0cf7a);--slate:light-dark(#2a6684,#8cc3dd);--panel:light-dark(#eef3f5,#16232a);--rule:light-dark(#d5dde1,#2a3a42);--ok:light-dark(#17672f,#86dc95);--term:#0d1418;--termink:#d9e3e8;
+--check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--slate)}code{font-family:"JetBrains Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+html{scroll-behavior:smooth;scroll-padding-top:72px;scrollbar-color:var(--rule) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;accent-color:var(--slate)}
+::selection{background:color-mix(in srgb,var(--slate) 28%,transparent)}
+a{color:var(--slate);text-underline-offset:3px;text-decoration-thickness:1px}
+code{font-family:"JetBrains Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
 .wrap{max-width:1240px;margin:0 auto}
-.band{padding:clamp(40px,5vw,80px) max(5vw,16px);border-top:1px solid var(--rule)}
+.band{padding:clamp(48px,6vw,88px) max(5vw,16px);border-top:1px solid var(--rule)}
 .band.tint{background:var(--panel);border-top:0}
 header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
-header .in{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px max(5vw,16px)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:4px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;min-height:44px}
 .brand i{display:block;width:10px;height:20px;background:var(--red);border-radius:2px}
-nav.links{display:flex;gap:22px;font-size:14px;overflow-x:auto}nav.links a{color:var(--ink);text-decoration:none;white-space:nowrap}
-nav.links a:hover{color:var(--slate)}
+nav.links{display:flex;gap:6px;font-size:14px;overflow-x:auto;align-items:center}
+nav.links a{color:var(--ink);text-decoration:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;padding:0 10px;border-radius:8px}
+nav.links a:hover{background:var(--panel)}nav.links a.cta{background:var(--ink);color:var(--bg);font-weight:600;margin-left:6px}
 h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(34px,4.4vw,52px);letter-spacing:-.01em}h2{font-size:clamp(28px,3vw,38px)}h3{margin:0;font-size:19px}
-p{margin:0}.lede{font-size:17px;color:var(--mute);max-width:58ch}.head{display:flex;flex-direction:column;gap:10px;max-width:760px}
-.kick{font-size:14px;font-weight:600;color:var(--slate)}
+p{margin:0}.lede{font-size:17px;color:var(--mute);max-width:60ch}.head{display:flex;flex-direction:column;gap:12px;max-width:760px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,4vw,64px);align-items:center}
-.hero .copy{display:flex;flex-direction:column;gap:22px}
+.hero .copy{display:flex;flex-direction:column;gap:24px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.cmd{display:flex;align-items:center;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--panel)}
-.cmd code{padding:0 14px;font-size:15px;white-space:nowrap}.cmd code::before{content:"$ ";color:var(--mute)}
-button,.btn{font:600 15px Inter,sans-serif;min-height:46px;padding:0 20px;border-radius:10px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;transition:transform .15s,background .15s}
-.cmd button{border-radius:0;background:transparent;color:var(--slate);border-left:1px solid var(--rule);min-width:96px}
-.btn{background:var(--ink);color:var(--bg)}.btn:hover{transform:translateY(-1px)}
-.btn.line{background:transparent;color:var(--ink);border:1px solid var(--rule)}
-button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
-.proof{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute)}.proof span::before{content:"✓ ";color:var(--ok);font-weight:700}
+button,.btn{font:600 15px Inter,sans-serif;min-height:46px;padding:0 20px;border-radius:10px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;transition:transform .2s cubic-bezier(.16,1,.3,1),background .2s}
+.btn{background:var(--ink);color:var(--bg)}.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--rule)}.btn.line:hover{background:var(--panel)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.ck{display:inline-block;width:14px;height:14px;flex:none;background:currentColor;-webkit-mask:var(--check) center/contain no-repeat;mask:var(--check) center/contain no-repeat}
+.proof{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--mute)}.proof span{display:inline-flex;gap:6px;align-items:center}.proof .ck{color:var(--ok)}
 .term{background:var(--term);color:var(--termink);border-radius:14px;font:13.5px/1.65 "JetBrains Mono",monospace;box-shadow:0 30px 60px -28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04);overflow:hidden}
 .term .bar{display:flex;gap:6px;padding:10px 14px;background:#1a252b;align-items:center;font-size:12px;color:#8aa0ab}
 .term .bar span{width:10px;height:10px;border-radius:50%;background:#3b4a52}.term .bar b{margin-left:8px;font-weight:400}
 .term pre{margin:0;padding:18px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
 .u{color:#7fb6d1}.r{color:#ff6b63;font-weight:600}.g{color:#e8c46a}.d{color:#8aa0ab}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:32px;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--bg)}
-.step{padding:22px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--rule);position:relative}
-.step:last-child{border-right:0}.step b{font-size:16px}.step p{font-size:14px;color:var(--mute)}
-.step .who{font-size:12px;font-weight:600;color:var(--slate)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:32px}
-.card{border:1px solid var(--rule);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
-.card .tag{font-size:13px;color:var(--mute)}.card ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--bg)}
+.step{padding:22px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--rule)}
+.step:last-child{border-right:0}.step b{font-size:16px}.step p{font-size:14px;color:var(--mute)}.step .who{font-size:13px;font-weight:600;color:var(--slate)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.piece{border:1px solid var(--rule);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.piece .where{font-size:13px;color:var(--mute)}.piece ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
 .mini{border-radius:10px;background:var(--panel);padding:12px 14px;font-size:13px;display:grid;gap:8px}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.pill.red{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
-.pill.amb{background:color-mix(in srgb,#c58a00 16%,transparent);color:light-dark(#8a5d00,#e8c46a)}
-.pill.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
-.demo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:32px;align-items:start}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.red{background:color-mix(in srgb,var(--red) 12%,var(--bg));color:var(--redink)}
+.pill.amb{background:color-mix(in srgb,#c58a00 14%,var(--bg));color:var(--amb)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 12%,var(--bg));color:var(--ok)}
+.demo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:36px;align-items:start}
 .gh{border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--bg);font-size:14px}
-.gh .hd{padding:14px 18px;border-bottom:1px solid var(--rule);display:flex;gap:10px;align-items:center}
-.x{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.gh .hd{padding:14px 18px;border-bottom:1px solid var(--rule);display:flex;gap:12px;align-items:center}
+.x{width:22px;height:22px;border-radius:50%;background:var(--red);flex:none;display:grid;place-items:center}
+.x svg{width:10px;height:10px}
 .gh .file{padding:8px 18px;background:var(--panel);font:13px "JetBrains Mono",monospace;color:var(--mute)}
 .gh .ln{display:grid;grid-template-columns:44px minmax(0,1fr);font:13px/1.7 "JetBrains Mono",monospace}
 .gh .ln span{color:var(--mute);text-align:right;padding-right:12px}.gh .ln.add{background:color-mix(in srgb,var(--ok) 10%,transparent)}
-.ann{margin:6px 18px 16px;border:1px solid color-mix(in srgb,var(--red) 40%,var(--rule));border-left:4px solid var(--red);border-radius:8px;padding:12px 14px;display:grid;gap:4px}
-.ann b{color:var(--red)}.ann p{font-size:13px;color:var(--mute)}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:14px;overflow:hidden;margin-top:20px}
-.stat{background:var(--bg);padding:16px 18px}.stat b{display:block;font:600 clamp(22px,2.4vw,28px)/1.15 "Source Serif 4",serif;white-space:nowrap}
-.stat span{font-size:13px;color:var(--mute)}.stat.hot b{color:var(--red)}
+.ann{margin:8px 18px 18px;border:1px solid color-mix(in srgb,var(--red) 35%,var(--rule));background:color-mix(in srgb,var(--red) 6%,var(--bg));border-radius:10px;padding:12px 14px;display:grid;gap:4px}
+.ann b{color:var(--redink)}.ann p{font-size:13px;color:var(--mute)}
+.parte{margin:20px 0 0;border-top:1px solid var(--rule)}
+.parte div{display:flex;justify-content:space-between;gap:16px;padding:12px 2px;border-bottom:1px solid var(--rule);align-items:baseline;flex-wrap:wrap}
+.parte dt{font-size:14px;color:var(--mute)}.parte dd{margin:0;font:600 20px/1.2 "Source Serif 4",serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.parte dd.hot{color:var(--redink)}
 .doc{border:1px solid var(--rule);border-radius:14px;padding:22px;font-size:14px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
-.doc h3{font-size:16px}.doc table{border-collapse:collapse;width:100%;font-size:13px}
+.doc h3{font-size:17px}.doc .id{font:13px "JetBrains Mono",monospace;color:var(--mute)}
+.doc table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 .doc td,.doc th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule)}.doc th{color:var(--mute);font-weight:600}.doc .n{text-align:right;white-space:nowrap}
-blockquote{margin:0;padding:10px 14px;border-left:3px solid var(--slate);background:var(--panel);font-size:13px;border-radius:0 8px 8px 0}
-.okl{color:var(--ok);font-weight:600;font-size:13px}.note{font-size:13px;color:var(--mute)}
-.laws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:32px}
+blockquote{margin:0;padding:12px 14px;background:var(--panel);border:1px solid var(--rule);font-size:13px;border-radius:10px}
+.okl{color:var(--ok);font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.note{font-size:13px;color:var(--mute)}.doc .ctas a:not(.btn){min-height:44px;display:inline-flex;align-items:center}
+.laws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:36px}
 .law{border-top:3px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:6px}
-.law b{font-size:18px}.law .amt{font:600 22px/1.2 "Source Serif 4",serif;color:var(--red)}.law span{font-size:14px;color:var(--mute)}
-.rule{margin-top:36px;padding:24px 28px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;align-items:center}
-.rule h3{font:600 clamp(22px,2.4vw,28px)/1.15 "Source Serif 4",serif}
-.rule p{font-size:15px;opacity:.8}
-.prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px;align-items:stretch}
+.law b{font-size:18px}.law .amt{font:600 22px/1.2 "Source Serif 4",serif;color:var(--redink)}.law span{font-size:14px;color:var(--mute)}
+.rule{margin-top:40px;padding:26px 30px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;align-items:center}
+.rule .big{font:600 clamp(22px,2.4vw,28px)/1.15 "Source Serif 4",serif}.rule p:last-child{font-size:15px;opacity:.82}
+.prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px;align-items:stretch}
 .price{border:1px solid var(--rule);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;background:var(--bg);position:relative}
 .price.main{border:2px solid var(--ink);box-shadow:0 20px 40px -28px rgba(0,0,0,.4)}
 .badge{position:absolute;top:-12px;left:24px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
 .price .amt{font:600 34px/1.05 "Source Serif 4",serif;white-space:nowrap}.price .amt small{font:400 15px Inter,sans-serif;color:var(--mute)}
 .price .per{font-size:13px;color:var(--mute);min-height:20px}
-.price ul{margin:0;padding:0;list-style:none;font-size:14px;display:grid;gap:7px;flex:1}
-.price li::before{content:"✓";color:var(--ok);font-weight:700;margin-right:8px}
+.price ul{margin:0;padding:0;list-style:none;font-size:14px;display:grid;gap:8px;flex:1;align-content:start}
+.price li{display:flex;gap:8px;align-items:flex-start}.price li .ck{color:var(--ok);margin-top:4px}
 .price .btn{width:100%}
 .fine{margin-top:18px;font-size:13px;color:var(--mute)}
+.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.mail{font:600 clamp(22px,2.6vw,30px)/1.2 "Source Serif 4",serif;color:var(--ink);overflow-wrap:anywhere}
+.steps{border:1px solid var(--rule);border-radius:14px;background:var(--bg);overflow:hidden}
+.steps .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600}
+.steps pre{margin:0;padding:16px 18px;font:13.5px/1.8 "JetBrains Mono",monospace;overflow-x:auto}
+.steps pre .d{color:var(--mute)}
 footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13px;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:1040px){.prices{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
-@media(max-width:900px){.hero,.demo{grid-template-columns:minmax(0,1fr)}.laws{grid-template-columns:repeat(2,minmax(0,1fr))}.rule{grid-template-columns:minmax(0,1fr);gap:10px}}
-@media(max-width:600px){.two,.prices,.laws,.flow{grid-template-columns:minmax(0,1fr)}.step{border-right:0;border-bottom:1px solid var(--rule)}.step:last-child{border-bottom:0}nav.links{gap:14px}nav.links a:nth-child(-n+2){display:none}.ctas>*{width:100%}.cmd code{flex:1}}
-@media(prefers-reduced-motion:no-preference){.term .r{animation:in .5s .6s both}@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
+@media(max-width:900px){.hero,.demo,.contact{grid-template-columns:minmax(0,1fr)}.laws{grid-template-columns:repeat(2,minmax(0,1fr))}.rule{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:600px){.two,.prices,.laws,.flow{grid-template-columns:minmax(0,1fr)}.step{border-right:0;border-bottom:1px solid var(--rule)}.step:last-child{border-bottom:0}nav.links a:not(.cta):not(.rep){display:none}.ctas>.btn{width:100%}}
+@media(prefers-reduced-motion:no-preference){.term .r{animation:in .6s cubic-bezier(.16,1,.3,1) .5s both}@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="x" viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol></svg>
 
 <header class="top"><div class="in wrap"><a class="brand" href="#"><i></i>Vigía</a>
-<nav class="links"><a href="#producto">Producto</a><a href="#demo">Demo</a><a href="#leyes">Leyes</a><a href="#precios">Precios</a><a href="reporte.html"><b>Reporte real →</b></a></nav></div></header>
+<nav class="links" aria-label="Secciones"><a href="#producto">Producto</a><a href="#demo">Demo</a><a href="#leyes">Leyes</a><a href="#precios">Precios</a><a class="rep" href="reporte.html">Reporte real</a><a class="cta" href="#contacto">Pedir demo</a></nav></div></header>
 
+<main>
 <section class="band" style="border-top:0"><div class="wrap hero">
   <div class="copy">
-    <span class="kick">Para equipos que programan con Claude Code en Chile y Brasil</span>
     <h1>Dale manos a tus agentes de código sin filtrar datos personales ni romper la ley</h1>
-    <p class="lede">Vigía frena el RUT, el CPF o la ficha clínica antes de que salgan del computador, revisa cada PR en GitHub y te dice qué ley se rompe, cuánto es la multa y qué artículo lo dice.</p>
+    <p class="lede">Para equipos que programan con Claude Code. Vigía frena el RUT, el CPF o la ficha clínica antes de que salgan del computador, revisa cada PR en GitHub y te dice qué ley se rompe, cuánto es la multa y qué artículo lo dice.</p>
     <div class="ctas">
-      <a class="btn" href="reporte.html">Ver reporte real (Clínica Andes) →</a>
-      <div class="cmd"><code id="cmd">vigia install</code><button id="copy" type="button">Copiar</button></div>
+      <a class="btn" href="#contacto">Pedir demo</a>
+      <a class="btn line" href="reporte.html">Ver reporte real (Clínica Andes)</a>
     </div>
-    <div class="proof"><span>Probado con Mistral y Croma reales</span><span>Check en GitHub Actions</span><span>Nunca guarda el dato</span></div>
+    <div class="proof"><span><i class="ck"></i>Probado con Mistral y Croma reales</span><span><i class="ck"></i>Check en GitHub Actions</span><span><i class="ck"></i>Nunca guarda el dato</span></div>
   </div>
-  <div class="term" role="img" aria-label="Sesión de Claude Code donde Vigía bloquea un RUT ficticio">
+  <div class="term" role="img" aria-label="Sesión de Claude Code: Vigía bloquea un prompt con un RUT ficticio, niega un envío externo y pide confirmar una escritura">
     <div class="bar"><span></span><span></span><span></span><b>claude · clinica-andes</b></div>
 <pre><span class="u">&gt; Revisa la ficha del paciente RUT 12.345.678-5,
   tiene dolor torácico</span>
@@ -132,22 +143,22 @@ footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13p
 
 <section class="band tint" id="producto"><div class="wrap">
   <div class="head"><h2>Del prompt al expediente, sin que nadie lo pida</h2>
-  <p class="lede">Dos piezas que se instalan una vez y corren solas.</p></div>
+  <p class="lede">Dos piezas que se instalan una vez y corren solas: <b>Guardia</b> en el computador de cada dev y <b>Patrulla</b> en GitHub.</p></div>
   <div class="flow">
-    <div class="step"><span class="who">Guardia · en Claude Code</span><b>Frena el dato</b><p>Bloquea el prompt o niega el envío antes de que salga.</p></div>
-    <div class="step"><span class="who">Patrulla · en GitHub</span><b>Revisa cada PR</b><p>Check en rojo solo si el PR agrega algo con multa.</p></div>
-    <div class="step"><span class="who">Mistral + Croma</span><b>Cita la ley vigente</b><p>Frase exacta del artículo, comparada con el texto de hoy.</p></div>
-    <div class="step"><span class="who">Para Skyward y el abogado</span><b>Arma el expediente</b><p>Multa máxima con su cálculo y las preguntas abiertas.</p></div>
+    <div class="step"><span class="who">Guardia, en Claude Code</span><b>Frena el dato</b><p>Bloquea el prompt o niega el envío antes de que salga.</p></div>
+    <div class="step"><span class="who">Patrulla, en GitHub</span><b>Revisa cada PR</b><p>Check en rojo solo si el PR agrega algo con multa.</p></div>
+    <div class="step"><span class="who">Mistral y Croma</span><b>Cita la ley vigente</b><p>Frase exacta del artículo, comparada con el texto de hoy.</p></div>
+    <div class="step"><span class="who">Para cumplimiento y el abogado</span><b>Arma el expediente</b><p>Un informe por hallazgo: la ley, la multa máxima con su cálculo, la cita y las preguntas abiertas. Sale en JSON para Skyward (plataforma de cumplimiento) y en memo para el abogado.</p></div>
   </div>
   <div class="two">
-    <article class="card"><span class="tag">En el computador del dev · hook de Claude Code</span><h3>Guardia</h3>
+    <article class="piece"><span class="where">En el computador del dev · hook de Claude Code</span><h3>Guardia</h3>
       <div class="mini" aria-label="Ejemplo de eventos de Guardia">
         <div class="row"><span>Prompt con RUT</span><span class="pill red">Bloqueado</span></div>
         <div class="row"><span>curl con CPF</span><span class="pill red">Envío negado</span></div>
         <div class="row"><span>Write en fixtures</span><span class="pill amb">Pide confirmar</span></div>
       </div>
       <ul><li>RUT, CPF, DNI, NIF, tarjetas y datos de salud, con dígito verificador.</li><li>Cubre curl, WebFetch, MCP y escritura de archivos.</li><li>Si falla, deja pasar: nunca deja a un equipo sin trabajar.</li></ul></article>
-    <article class="card"><span class="tag">En GitHub · solo lectura</span><h3>Patrulla</h3>
+    <article class="piece"><span class="where">En GitHub · solo lectura</span><h3>Patrulla</h3>
       <div class="mini" aria-label="Ejemplo de checks de Patrulla">
         <div class="row"><span>PR #1 · log con CPF</span><span class="pill red">1 problema con multa</span></div>
         <div class="row"><span>PR #2 · refactor</span><span class="pill ok">Nada nuevo</span></div>
@@ -163,29 +174,28 @@ footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13p
   <div class="demo">
     <div>
       <div class="gh">
-        <div class="hd"><span class="x">✕</span><div><b>Vigía / Datos personales y credenciales</b><br><span class="note">Este PR agrega 1 problema con multa · multa vigente hoy: LGPD</span></div></div>
+        <div class="hd"><span class="x" aria-hidden="true"><svg><use href="#x"/></svg></span><div><b>Vigía / Datos personales y credenciales</b><br><span class="note">Falló: este PR agrega 1 problema con multa · multa vigente hoy: LGPD</span></div></div>
         <div class="file">src/telemedicina.ts</div>
         <div class="ln"><span>3</span>export function teleconsulta(p) {</div>
         <div class="ln add"><span>4</span>  log.info(`paciente ${p.cpf} motivo ${p.motivo}`);</div>
         <div class="ann"><b>Vigía: CPF real en un log</b><p>LGPD art. 52 II: hasta R$ 50.000.000 por infracción (vigente). Evidencia enmascarada: [CPF·BR].</p></div>
       </div>
-      <div class="stats">
-        <div class="stat hot"><b>$1.456 M CLP</b><span>multa máxima en Chile · gravísima</span></div>
-        <div class="stat"><b>4</b><span>exposiciones con multa vigente hoy</span></div>
-        <div class="stat"><b>32</b><span>citas verificadas contra el texto oficial</span></div>
-        <div class="stat"><b>3</b><span>datos frenados por Guardia antes de salir</span></div>
-      </div>
+      <dl class="parte">
+        <div><dt>Multa máxima en Chile (gravísima)</dt><dd class="hot">$1.456.040.000 CLP</dd></div>
+        <div><dt>Citas verificadas contra el texto oficial</dt><dd>32 · 20 confirmadas hoy en Croma</dd></div>
+        <div><dt>Datos frenados por Guardia antes de salir</dt><dd>3</dd></div>
+      </dl>
     </div>
     <div class="doc">
-      <span class="kick">Expediente 576b65c5ccfa</span>
+      <span class="id">Expediente 576b65c5ccfa</span>
       <h3>4 RUT reales en un CSV de pruebas, junto a diagnósticos</h3>
       <table><thead><tr><th>Ley</th><th>Calificación</th><th class="n">Multa máxima</th></tr></thead><tbody>
         <tr><td>Ley 21.719</td><td>34 quáter d) gravísima</td><td class="n">$1.456.040.000 CLP</td></tr>
         <tr><td>LGPD</td><td>art. 46 · seguridad</td><td class="n">R$ 50.000.000</td></tr></tbody></table>
-      <blockquote><b>Ley 21.719, art. 35</b> — «c) Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.»</blockquote>
-      <span class="okl">✓ Cita verificada palabra por palabra contra LeyChile</span>
+      <blockquote><b>Ley 21.719, art. 35</b>: «c) Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.»</blockquote>
+      <span class="okl"><i class="ck"></i>Cita verificada palabra por palabra contra LeyChile</span>
       <p class="note"><b>Pregunta para el abogado:</b> ¿vulnera el deber de confidencialidad sobre datos sensibles o solo el deber de seguridad?</p>
-      <div class="ctas"><a class="btn line" href="reporte.html">Abrir el reporte completo</a><a href="expedientes/576b65c5ccfa.abogado.md">Memo del abogado</a></div>
+      <div class="ctas"><a class="btn line" href="reporte.html">Abrir el reporte completo</a><a href="expedientes/576b65c5ccfa.abogado.md">Leer el memo del abogado</a></div>
     </div>
   </div>
 </div></section>
@@ -198,7 +208,7 @@ footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13p
     <div class="law"><b>GDPR</b><span class="amt">€ 20 M o 4%</span><span>Unión Europea · art. 83.5 · vigente</span></div>
     <div class="law"><b>AI Act</b><span class="amt">€ 35 M o 7%</span><span>Unión Europea · art. 99 · por etapas</span></div>
   </div>
-  <div class="rule"><h3>La regla fija la multa;<br>el modelo solo cita.</h3>
+  <div class="rule"><p class="big">La regla fija la multa;<br>el modelo solo cita.</p>
   <p>Mistral elige la frase, un verificador la compara palabra por palabra con el texto oficial y Croma confirma que sigue vigente hoy. Lo que no está en la ley, se descarta.</p></div>
 </div></section>
 
@@ -206,27 +216,60 @@ footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13p
   <div class="head"><h2>Precios</h2><p class="lede">Por equipo, no por hallazgo. En línea con lo que cobra el mercado por desarrollador.</p></div>
   <div class="prices">
     <div class="price"><h3>Gratis</h3><div class="amt">US$ 0</div><div class="per">1 desarrollador</div>
-      <ul><li>Guardia en Claude Code</li><li>Patrulla de 1 repo</li><li>Reporte local</li></ul>
-      <button class="btn line" type="button" data-copy>Copiar vigia install</button></div>
+      <ul><li><i class="ck"></i>Guardia en Claude Code</li><li><i class="ck"></i>Patrulla de 1 repo</li><li><i class="ck"></i>Reporte local</li></ul>
+      <a class="btn line" href="#instalar">Instalar desde el repo</a></div>
     <div class="price"><h3>Pyme</h3><div class="amt">US$ 290 <small>/mes</small></div><div class="per">hasta 10 devs · ≈ US$ 29 por dev</div>
-      <ul><li>Guardia para todo el equipo</li><li>Check en cada PR</li><li>Citas con Mistral y Croma</li><li>Expediente y memo</li></ul>
-      <a class="btn line" href="reporte.html">Ver un reporte</a></div>
+      <ul><li><i class="ck"></i>Guardia para todo el equipo</li><li><i class="ck"></i>Check en cada PR</li><li><i class="ck"></i>Citas con Mistral y Croma</li><li><i class="ck"></i>Expediente y memo</li></ul>
+      <a class="btn line" href="#contacto">Pedir demo</a></div>
     <div class="price main"><span class="badge">Recomendado</span><h3>Empresa</h3><div class="amt">US$ 990 <small>/mes</small></div><div class="per">hasta 40 devs · ≈ US$ 25 por dev</div>
-      <ul><li>Todo lo de Pyme</li><li>Varias organizaciones de GitHub</li><li>Expediente para Skyward</li><li>Historial de patrullas</li></ul>
-      <a class="btn" href="reporte.html">Ver un reporte</a></div>
+      <ul><li><i class="ck"></i>Todo lo de Pyme</li><li><i class="ck"></i>Varias organizaciones de GitHub</li><li><i class="ck"></i>Expediente para Skyward</li><li><i class="ck"></i>Historial de patrullas</li></ul>
+      <a class="btn" href="#contacto">Pedir demo</a></div>
     <div class="price"><h3>Corporativo</h3><div class="amt">US$ 25.000 <small>/año</small></div><div class="per">desde · más de 40 devs</div>
-      <ul><li>Todo lo de Empresa</li><li>Reglas y leyes a medida</li><li>Soporte prioritario</li></ul>
-      <a class="btn line" href="#precios">Hablemos</a></div>
+      <ul><li><i class="ck"></i>Todo lo de Empresa</li><li><i class="ck"></i>Reglas y leyes a medida</li><li><i class="ck"></i>Soporte prioritario</li></ul>
+      <a class="btn line" href="#contacto">Pedir demo</a></div>
   </div>
   <p class="fine">Precios en dólares, sin impuestos. Facturación anual con 15% de descuento. Dev adicional: US$ 29 (Pyme) o US$ 25 (Empresa).</p>
 </div></section>
 
+<section class="band tint" id="contacto"><div class="wrap contact">
+  <div class="head">
+    <h2>Pide una demo con tu propio repo</h2>
+    <p class="lede">En 20 minutos corremos la Patrulla sobre un repo tuyo, en solo lectura, y te dejamos el reporte y los expedientes.</p>
+    <p class="note">Escríbenos a</p>
+    <a class="mail" id="mail" href="#contacto"></a>
+    <div class="ctas"><button class="btn line" type="button" id="copymail">Copiar correo</button></div>
+  </div>
+  <div class="steps" id="instalar">
+    <div class="hd"><span>¿Tienes acceso al repo? Instálalo tú</span><button class="btn line" type="button" id="copysteps">Copiar</button></div>
+<pre id="stepstext"><span class="d"># una vez</span>
+git clone https://github.com/lorenzoampuero/hackathon-infrafuturo
+cd hackathon-infrafuturo
+npm install
+npm run build
+npm link
+<span class="d"># dentro de la carpeta de tu proyecto</span>
+vigia install</pre>
+  </div>
+</div></section>
+</main>
+
 <footer><div class="wrap">Vigía · Hack Infra Futuro 2026 · track Infraestructura y DevTools · con Mistral y Croma. Vigía no es asesoría legal: calcula la exposición máxima con el texto oficial y deja la calificación al abogado.</div></footer>
+<p class="sr" id="live" aria-live="polite"></p>
 
 <script>{
-const cmd=document.getElementById('cmd').textContent;
-const copy=async(b,label)=>{try{await navigator.clipboard.writeText(cmd);b.textContent='Copiado'}catch{b.textContent='Selecciona y copia'}setTimeout(()=>b.textContent=label,1800)};
-const b=document.getElementById('copy');b.addEventListener('click',()=>copy(b,'Copiar'));
-for(const x of document.querySelectorAll('[data-copy]')){const l=x.textContent;x.addEventListener('click',()=>copy(x,l))}
+// Correo de contacto: un solo lugar para cambiarlo.
+const CONTACT = "";
+const mail = document.getElementById('mail');
+if (CONTACT) { mail.textContent = CONTACT; mail.href = 'mailto:' + CONTACT; }
+else { mail.textContent = 'correo pendiente'; mail.removeAttribute('href'); document.getElementById('copymail').hidden = true; }
+const live = document.getElementById('live');
+const copy = async (btn, text, label) => {
+  let msg;
+  try { await navigator.clipboard.writeText(text); msg = 'Copiado'; } catch { msg = 'Selecciona y copia'; }
+  btn.textContent = msg; live.textContent = msg;
+  setTimeout(() => { btn.textContent = label; }, 1800);
+};
+document.getElementById('copymail').addEventListener('click', (e) => copy(e.currentTarget, CONTACT, 'Copiar correo'));
+document.getElementById('copysteps').addEventListener('click', (e) => copy(e.currentTarget, document.getElementById('stepstext').textContent, 'Copiar'));
 }</script>
 </body></html>

@@ -75,7 +75,7 @@ Pausa el video y pasa a Claude Code.
 
 > "¿Quién lo compra? En Chile hay unas 46.000 empresas medianas y grandes, todas obligadas por la ley, y partimos por salud y las 557 fintech. En Brasil, 93.000 empresas ya usan IA y la ley ya multa: TikTok pagó 153 millones de reales este año. Lo validamos con un empresario de Bupry y con Rodrigo, socio de Wultu: los dos nos dijeron que les serviría en sus equipos de desarrollo para prevenir multas."
 
-### 2:00 – 2:15 · Comparativa · *Creatividad*
+### 2:00 – 2:12 · Comparativa · *Creatividad*
 
 **Slide 5:** la tabla de abajo.
 
@@ -88,7 +88,7 @@ Pausa el video y pasa a Claude Code.
 | Ley de Chile y Brasil, con la multa calculada | ✅ | ❌ | ❌ | ❌ |
 | Propone el arreglo en el código | ✅ | Solo Code Security (US$ 30), para vulnerabilidades | ❌ | ❌ |
 
-### 2:15 – 2:30 · Modelo económico · *Impacto*
+### 2:12 – 2:27 · Modelo económico · *Impacto*
 
 **Slide 6:** los tres planes y el ahorro.
 
@@ -100,17 +100,17 @@ Pausa el video y pasa a Claude Code.
 | **Equipo** | **US$ 15 / dev / mes** | Agente que avisa en GitHub y propone arreglos verificados, revisión diaria del repo, multas |
 | **Regulado** | **US$ 29 / dev / mes** | Lo anterior + expediente para el abogado, registro de uso de IA y auditoría |
 
-### 2:30 – 2:50 · Por qué no es trivial · *Complejidad técnica*
+### 2:27 – 2:45 · Por qué no es trivial · *Complejidad técnica*
 
 **Slide 7:** tres líneas y los logos de Mistral, Croma y Velum Labs.
 
 > "Tres cosas lo hacen difícil. Uno: se engancha en tres puntos del agente y entiende comandos reales, no solo texto. Dos: el dato nunca sale, ni hacia nosotros: a la IA le llega todo tapado. Tres: la ley no la inventa la IA. Mistral es el cerebro del agente y busca el artículo que aplica, Croma confirma que esa ley sigue vigente hoy, e Inkling, de Velum Labs, es el respaldo para que el agente siempre decida."
 
-### 2:50 – 3:00 · Cierre
+### 2:45 – 3:00 · Cierre · *Impacto*
 
 **Slide 8:** "Vigía · Dale manos a tu agente, sin miedo" + QR del link público de Canva.
 
-> "1.456 millones de multa contra 15 dólares al mes. Vigía deja que tu equipo use IA sin miedo, y se instala el lunes. Todo está en este QR."
+> "Con Vigía, el diagnóstico de un paciente no termina en un servidor ajeno, los desarrolladores usan IA sin miedo y la empresa no arriesga 1.456 millones por 15 dólares al mes. Se instala el lunes. Todo está en este QR."
 
 ## Las cifras y cómo justificarlas
 

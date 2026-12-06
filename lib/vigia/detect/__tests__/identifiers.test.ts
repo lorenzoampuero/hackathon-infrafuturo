@@ -69,3 +69,9 @@ describe("lawStatus", () => {
     expect(lawStatus("eu-gdpr", new Date("2026-12-05"))).toBe("vigente");
   });
 });
+
+describe("CPF con guion y sin puntos", () => {
+  it("encuentra 123456789-09 (como lo puede escribir Claude al armar la URL)", () => {
+    expect(findIdentifiers("cpf=123456789-09").map((m) => m.kind)).toEqual(["cpf_br"]);
+  });
+});

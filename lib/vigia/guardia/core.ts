@@ -56,7 +56,12 @@ const NETWORK_PROGRAMS = /^(curl|wget|http|https|nc|ncat|scp|sftp|ftp|rsync|ssh|
 export function scanValue(value: unknown, field: string, salt: string, out: Hit[] = [], depth = 0): Hit[] {
   if (depth > 8 || value == null) return out;
   if (typeof value === "string") {
-    for (const m of findIdentifiers(value, salt)) {
+    let found = findIdentifiers(value, salt);
+    // Un dato codificado en la URL (%2D, %2E…) se revisa también decodificado.
+    if (!found.length && /%[0-9a-f]{2}/i.test(value)) {
+      try { found = findIdentifiers(decodeURIComponent(value.replace(/\+/g, " ")), salt); } catch { /* % suelto: se queda con lo crudo */ }
+    }
+    for (const m of found) {
       out.push({ kind: m.kind, jurisdiction: m.jurisdiction, laws: m.laws, fingerprint: m.fingerprint, field });
     }
   } else if (Array.isArray(value)) {

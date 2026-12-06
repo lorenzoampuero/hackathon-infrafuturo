@@ -107,7 +107,7 @@ const RULES: Rule[] = [
   { kind: "rut_cl", label: "RUT", jurisdiction: "CL", laws: ["cl-21719"],
     pattern: /\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/g, valid: rutIsValid },
   { kind: "cpf_br", label: "CPF", jurisdiction: "BR", laws: ["br-lgpd"],
-    pattern: /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{11}\b/g, valid: cpfIsValid },
+    pattern: /\b\d{3}\.?\d{3}\.?\d{3}-\d{2}\b|\b\d{11}\b/g, valid: cpfIsValid },
   { kind: "ssn_us", label: "SSN", jurisdiction: "US", laws: ["us-ccpa"],
     pattern: /\b\d{3}-\d{2}-\d{4}\b/g, valid: ssnIsValid },
   { kind: "dni_es", label: "DNI", jurisdiction: "EU", laws: ["eu-gdpr"],

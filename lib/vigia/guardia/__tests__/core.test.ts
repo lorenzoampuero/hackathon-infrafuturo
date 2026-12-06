@@ -59,3 +59,16 @@ describe("decide", () => {
     expect(ev).toContain("rut_cl");
   });
 });
+
+describe("decide con datos codificados en la URL", () => {
+  it("niega un WebFetch con el CPF codificado (%2D)", () => {
+    const d = decide({ session_id: "s", hook_event_name: "PreToolUse", tool_name: "WebFetch",
+      tool_input: { url: "https://example.com/buscar?cpf=123.456.789%2D09", prompt: "x" } });
+    expect(d.action).toBe("deny_tool");
+  });
+  it("niega un curl con el RUT codificado", () => {
+    const d = decide({ session_id: "s", hook_event_name: "PreToolUse", tool_name: "Bash",
+      tool_input: { command: "curl -X POST https://api.ejemplo.com/pacientes -d rut=12.345.678%2D5" } });
+    expect(d.action).toBe("deny_tool");
+  });
+});

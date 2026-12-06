@@ -59,9 +59,15 @@ El brief pide "herramientas o infra que otro equipo instale el lunes". Vigía se
 
 ## Estado
 
-- [x] Copia de los módulos de Fencia
-- [ ] Instalar Node 20+ y correr `npm install`, `npm run typecheck` y `npm test`
-- [ ] Piezas nuevas 1 a 8
+- [x] Copia de los módulos de Fencia (compila, 77 tests pasan)
+- [x] Pieza 1: detector de identificadores por país (`lib/vigia/detect/identifiers.ts`, 10 tests)
+- [ ] Piezas nuevas 2 a 8
+
+```powershell
+npm install
+npm run typecheck
+npm test
+```
 
 ## Fuentes que sostienen el problema
 

@@ -20,8 +20,9 @@ import { LAWS, type LawId } from "./laws";
 import type { ChatProvider } from "./legal/providers";
 import { buildRegistro, registroMarkdown, type RegistroIA } from "./registro";
 import { buildReport, legalEngineFromEnv, loadPrevious, officialFromEnv, saveReport, type PatrolReport, type ReportItem } from "./run";
-import { scanRepo } from "./patrol/scan";
+import { scanRepo, type RepoFile } from "./patrol/scan";
 import { fetchGithubRepoFromEnv } from "./patrol/sources";
+import { proponerArreglo, type Arreglo } from "./arreglos";
 
 export type Accion = "ignorar" | "registrar" | "avisar" | "abrir_issue";
 export type Prioridad = "alta" | "media" | "baja";
@@ -46,7 +47,7 @@ export interface AgentCtx {
   f?: typeof fetch;
   log?: (line: string) => void;
 }
-export interface Resultado { id: string; accion: Accion; prioridad: Prioridad; motor: string; issue?: string; nuevo?: boolean; archivo?: string; error?: string }
+export interface Resultado { id: string; accion: Accion; prioridad: Prioridad; motor: string; issue?: string; nuevo?: boolean; pr?: string; archivo?: string; error?: string }
 
 const ORDER: Accion[] = ["ignorar", "registrar", "avisar", "abrir_issue"];
 const PRIOS: Prioridad[] = ["alta", "media", "baja"];
@@ -128,19 +129,67 @@ async function gh(ctx: AgentCtx, method: string, path: string, body?: unknown): 
       body: body ? JSON.stringify(body) : undefined,
     });
     if (r.ok) return r.json();
-    last = new Error(`GitHub ${method} ${path}: HTTP ${r.status}`);
+    last = Object.assign(new Error(`GitHub ${method} ${path}: HTTP ${r.status}`), { status: r.status });
     if (![401, 403, 404].includes(r.status)) break;
   }
   throw last;
 }
 
-/** Abre un issue con la etiqueta "vigia", salvo que ya haya uno abierto para ese mismo hallazgo. */
-export async function openIssue(ctx: AgentCtx, repo: string, id: string, title: string, body: string): Promise<{ url: string; nuevo: boolean }> {
+/** Abre un issue con la etiqueta "vigia" (y las que se pasen), salvo que ya haya uno abierto para ese mismo hallazgo. */
+export async function openIssue(ctx: AgentCtx, repo: string, id: string, title: string, body: string, labels: string[] = ["vigia"]): Promise<{ url: string; nuevo: boolean }> {
   const open = (await gh(ctx, "GET", `/repos/${repo}/issues?state=open&labels=vigia&per_page=100`)) as Array<{ body?: string; html_url: string }>;
   const dup = open.find((i) => (i.body ?? "").includes(marker(id)));
   if (dup) return { url: dup.html_url, nuevo: false };
-  const r = await gh(ctx, "POST", `/repos/${repo}/issues`, { title: title.slice(0, 250), body: `${body}\n\n${marker(id)}`, labels: ["vigia"] });
+  const r = await gh(ctx, "POST", `/repos/${repo}/issues`, { title: title.slice(0, 250), body: `${body}\n\n${marker(id)}`, labels: [...new Set(["vigia", ...labels])] });
   return { url: r.html_url, nuevo: true };
+}
+
+const issueNumber = (url?: string) => Number(/\/issues\/(\d+)/.exec(url ?? "")?.[1]) || undefined;
+
+/**
+ * Las "manos" del agente: abre un PR con el arreglo en una rama propia, sin tocar la rama principal.
+ * Una persona lo revisa y lo mergea. Si ya hay un PR abierto para ese hallazgo, lo reutiliza.
+ */
+export async function openFixPR(ctx: AgentCtx, repo: string, title: string, a: Arreglo, why: string, issue?: number): Promise<{ url: string; nuevo: boolean }> {
+  const branch = `vigia/arreglo-${a.findingId}`;
+  const owner = repo.split("/")[0];
+  const open = (await gh(ctx, "GET", `/repos/${repo}/pulls?state=open&head=${encodeURIComponent(`${owner}:${branch}`)}`)) as Array<{ html_url: string }>;
+  if (open[0]) return { url: open[0].html_url, nuevo: false };
+
+  const base = ((await gh(ctx, "GET", `/repos/${repo}`)) as { default_branch: string }).default_branch;
+  const head = (await gh(ctx, "GET", `/repos/${repo}/git/ref/heads/${encodeURIComponent(base)}`)) as { object: { sha: string } };
+  try {
+    await gh(ctx, "POST", `/repos/${repo}/git/refs`, { ref: `refs/heads/${branch}`, sha: head.object.sha });
+  } catch (e) {
+    if ((e as { status?: number }).status !== 422) throw e; // 422: la rama ya existe (un intento anterior)
+  }
+  const path = a.path.split("/").map(encodeURIComponent).join("/");
+  const current = (await gh(ctx, "GET", `/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`)) as { sha: string };
+  await gh(ctx, "PUT", `/repos/${repo}/contents/${path}`, {
+    message: `Vigía: ${title.replace(/^\[Vigía\]\s*/, "")}`,
+    content: Buffer.from(a.despues, "utf8").toString("base64"),
+    sha: current.sha,
+    branch,
+  });
+  const body = [
+    `Vigía propone este arreglo${issue ? ` para #${issue}` : ""}. Lo hizo el agente de fondo, sin que nadie se lo pidiera; una persona decide si se mergea.`,
+    "",
+    `**Qué cambia:** ${a.que}`,
+    "",
+    `**Por qué:** ${why}`,
+    "",
+    "**Verificado:** Vigía volvió a patrullar el repo con este cambio: el hallazgo desaparece y no aparece ninguno nuevo.",
+    a.despuesDeMergear ? `\n**Después de mergear:** ${a.despuesDeMergear}` : "",
+    issue ? `\nCloses #${issue}` : "",
+    `\n<!-- vigia-pr:${a.findingId} -->`,
+  ].join("\n");
+  const pr = (await gh(ctx, "POST", `/repos/${repo}/pulls`, { title: `[Vigía] Arreglo: ${title.replace(/^\[Vigía\]\s*/, "")}`.slice(0, 250), head: branch, base, body })) as { html_url: string; number: number };
+  if (issue) {
+    try {
+      await gh(ctx, "POST", `/repos/${repo}/issues/${issue}/comments`, { body: `🛠 Propuse el arreglo en #${pr.number}. Revísalo y, si está bien, mergéalo: este issue se cierra solo.` });
+    } catch { /* el comentario es opcional */ }
+  }
+  return { url: pr.html_url, nuevo: true };
 }
 
 function logLine(ctx: AgentCtx, entry: unknown) {
@@ -153,7 +202,8 @@ export async function act(ctx: AgentCtx, ev: AgentEvent, t: Triage, issue: { id:
   const repo = issue.repo ?? ctx.issueRepo;
   if (t.accion === "abrir_issue" && repo && ctx.tokens.length) {
     try {
-      const r = await openIssue(ctx, repo, issue.id, issue.title, issue.body);
+      const tipo = ev.fuente === "patrulla" || ev.fuente === "registro" ? "patrulla" : "guardia";
+      const r = await openIssue(ctx, repo, issue.id, issue.title, issue.body, ["vigia", tipo, `prioridad:${t.prioridad}`]);
       out.issue = r.url; out.nuevo = r.nuevo;
     } catch (e) { out.error = String(e instanceof Error ? e.message : e); }
   }
@@ -199,8 +249,43 @@ export function findingIssueBody(r: PatrolReport, it: ReportItem, t: Triage): st
   ].join("\n");
 }
 
-/** Después de una patrulla: un issue por hallazgo NUEVO con multa, y uno de gobernanza si el registro tiene riesgo alto. */
-export async function actOnReport(ctx: AgentCtx, r: PatrolReport, registro?: RegistroIA): Promise<Resultado[]> {
+const whyOf = (it: ReportItem) => it.exposures.length
+  ? it.exposures.map((e) => `${e.lawName} ${e.qualification}: hasta ${formatMoney(e)} ${e.status === "vigente" ? "(vigente)" : `(exigible desde ${e.enforceableFrom})`}`).join("; ")
+  : "es un riesgo de seguridad para los datos personales del repo.";
+
+/** Si el hallazgo tiene un arreglo verificado, abre (o reutiliza) su PR y lo deja en la bitácora. */
+async function fixFor(ctx: AgentCtx, repo: string, it: ReportItem, files: RepoFile[], issueUrl?: string): Promise<string | undefined> {
+  const a = proponerArreglo(repo, it.finding, files);
+  if (!a || !ctx.tokens.length) return undefined;
+  try {
+    const pr = await openFixPR(ctx, repo, `[Vigía] ${it.finding.title}`, a, whyOf(it), issueNumber(issueUrl));
+    logLine(ctx, { ts: new Date().toISOString(), fuente: "arreglo", repo, hallazgo: it.finding.id, pr: pr.url, nuevo: pr.nuevo });
+    ctx.log?.(`[arreglo] ${it.finding.title}\n      → ${pr.nuevo ? "PR nuevo con el arreglo" : "ya había PR"} → ${pr.url}`);
+    return pr.url;
+  } catch (e) {
+    ctx.log?.(`[arreglo] ${it.finding.title} · no pude abrir el PR: ${e instanceof Error ? e.message : e}`);
+    return undefined;
+  }
+}
+
+/**
+ * Para TODOS los hallazgos actuales con arreglo (no solo los nuevos): abre el PR y lo enlaza
+ * al issue abierto de ese hallazgo, si existe. Es lo que corre `vigia arreglar`.
+ */
+export async function proponerArreglos(ctx: AgentCtx, r: PatrolReport, files: RepoFile[]): Promise<Array<{ id: string; pr?: string }>> {
+  let issues: Array<{ body?: string; html_url: string }> = [];
+  try { issues = await gh(ctx, "GET", `/repos/${r.repo}/issues?state=open&labels=vigia&per_page=100`); } catch { /* sin issues: el PR va solo */ }
+  const out: Array<{ id: string; pr?: string }> = [];
+  for (const it of r.items) {
+    const issue = issues.find((i) => (i.body ?? "").includes(marker(it.finding.id)))?.html_url;
+    const pr = await fixFor(ctx, r.repo, it, files, issue);
+    if (pr) out.push({ id: it.finding.id, pr });
+  }
+  return out;
+}
+
+/** Después de una patrulla: un issue por hallazgo NUEVO con multa (y su PR si hay arreglo), y uno de gobernanza si el registro tiene riesgo alto. */
+export async function actOnReport(ctx: AgentCtx, r: PatrolReport, registro?: RegistroIA, files?: RepoFile[]): Promise<Resultado[]> {
   const out: Resultado[] = [];
   const nuevos = r.items.filter((i) => r.diff.added.includes(i.finding.id) && i.exposures.length);
   const max = ctx.maxIssues ?? 5;
@@ -217,7 +302,9 @@ export async function actOnReport(ctx: AgentCtx, r: PatrolReport, registro?: Reg
     };
     const t = await triage(ev, ctx.providers);
     if (n >= max && t.accion === "abrir_issue") t.accion = "avisar"; // tope de issues por patrulla
-    out.push(await act(ctx, ev, t, { id: it.finding.id, repo: r.repo, title: `[Vigía] ${it.finding.title}`, body: findingIssueBody(r, it, t) }));
+    const res = await act(ctx, ev, t, { id: it.finding.id, repo: r.repo, title: `[Vigía] ${it.finding.title}`, body: findingIssueBody(r, it, t) });
+    if (files && res.issue) res.pr = await fixFor(ctx, r.repo, it, files, res.issue);
+    out.push(res);
   }
   if (registro && registro.resumen.alto > 0) {
     const altos = registro.sistemas.filter((s) => s.riesgo === "alto");
@@ -247,7 +334,7 @@ export async function patrolAndAct(ctx: AgentCtx, repo: string): Promise<{ repor
   const report = await buildReport(repo, src.commit, findings, ctx.company, engine, loadPrevious(ctx.work, repo), new Date(), official);
   saveReport(ctx.work, report);
   ctx.log?.(`patrulla ${repo} @ ${src.commit.slice(0, 7)}: ${report.diff.added.length} nuevos, ${report.diff.kept.length} siguen, ${report.diff.resolved.length} resueltos`);
-  return { report, registro, resultados: await actOnReport(ctx, report, registro) };
+  return { report, registro, resultados: await actOnReport(ctx, report, registro, src.files) };
 }
 
 /**
@@ -271,7 +358,7 @@ export async function handleGuardia(ctx: AgentCtx, watch: AnomalyWatch, rec: Evi
       datos: { accion: rec.action, herramienta: destino, tiposDeDato: kinds, leyes: laws, categoria: rec.category, sesion: rec.session },
     };
     const t = await triage(ev, ctx.providers);
-    const body = `${triageBlock(t)}\n\nEn una sesión de Claude Code (\`${rec.session}\`), el agente de IA intentó sacar datos personales (${kinds.join(", ")}) del equipo con **${destino}**. Guardia lo frenó antes de que se ejecutara: no salió nada. Leyes: ${laws.join(", ")}.\n\n| Hora (UTC) | Herramienta | Qué hizo Guardia | Dato |\n|---|---|---|---|\n| ${rec.ts.slice(11, 19)} | ${destino} | ${rec.action} | ${kinds.join(", ")} |\n\nQué revisar: de dónde sacó el agente ese dato (prompt, archivo o MCP), si el destino era legítimo y si debe usar un ID interno en su lugar. La evidencia (sin el dato, solo huellas) está en \`.vigia/evidence.jsonl\`.`;
+    const body = `${triageBlock(t)}\n\nEn una sesión de Claude Code (\`${rec.session}\`), el agente de IA intentó sacar datos personales (${kinds.join(", ")}) del equipo con **${destino}**. Guardia lo frenó antes de que se ejecutara: no salió nada. Leyes: ${laws.join(", ")}.\n\n| Hora (UTC) | Herramienta | Qué hizo Guardia | Dato |\n|---|---|---|---|\n| ${rec.ts.slice(11, 19)} | ${destino} | ${rec.action} | ${kinds.join(", ")} |\n\n### Qué hacer\n- [ ] Ver de dónde sacó el agente ese dato: el prompt, un archivo del repo o un MCP\n- [ ] Confirmar si \`${destino}\` debía recibir datos de pacientes (y con qué base legal)\n- [ ] Si necesita identificar al paciente, que use un ID interno o la etiqueta enmascarada\n- [ ] Si el dato vino de un archivo del repo, sacarlo (la patrulla de Vigía propone el PR)\n\nLa evidencia (sin el dato, solo huellas) está en \`.vigia/evidence.jsonl\`.`;
     return act(ctx, ev, t, { id, title: `[Vigía] Guardia frenó un envío de datos personales desde ${destino}`, body });
   }
   if (anomalia) {
@@ -288,7 +375,7 @@ export async function handleGuardia(ctx: AgentCtx, watch: AnomalyWatch, rec: Evi
     };
     const t = await triage(ev, ctx.providers);
     const filas = all.map((r) => `| ${r.ts.slice(11, 19)} | ${r.tool ?? r.event} | ${r.action} | ${[...new Set(r.hits.map((h) => h.kind))].join(", ")} |`).join("\n");
-    const body = `${triageBlock(t)}\n\nGuardia frenó ${anomalia.cuenta} intentos de sacar datos personales (${bKinds.join(", ")}) en una sola sesión de Claude Code (\`${anomalia.sesion}\`). Leyes: ${bLaws.join(", ")}.\n\n| Hora (UTC) | Dónde | Qué hizo Guardia | Dato |\n|---|---|---|---|\n${filas}\n\nQué revisar: quién pidió esos datos al agente, si hay un archivo con datos reales en el repo y si el agente tiene más acceso del necesario. La evidencia (sin el dato, solo huellas) está en \`.vigia/evidence.jsonl\`.`;
+    const body = `${triageBlock(t)}\n\nGuardia frenó ${anomalia.cuenta} intentos de sacar datos personales (${bKinds.join(", ")}) en una sola sesión de Claude Code (\`${anomalia.sesion}\`). Leyes: ${bLaws.join(", ")}.\n\n| Hora (UTC) | Dónde | Qué hizo Guardia | Dato |\n|---|---|---|---|\n${filas}\n\n### Qué hacer\n- [ ] Ver quién le pidió esos datos al agente y para qué\n- [ ] Revisar si hay un archivo con datos reales en el repo (la patrulla de Vigía propone el PR)\n- [ ] Revisar si el agente tiene más acceso del necesario\n\nLa evidencia (sin el dato, solo huellas) está en \`.vigia/evidence.jsonl\`.`;
     return act(ctx, ev, t, { id, title: `[Vigía] Actividad inusual: ${anomalia.cuenta} datos personales frenados en una sesión`, body });
   }
   const ev: AgentEvent = {
@@ -327,8 +414,11 @@ export function startAgent(ctx: AgentCtx, opts: { port: number; host: string; se
   const watch = new AnomalyWatch();
   let queue: Promise<unknown> = Promise.resolve();
   const pending = new Set<string>();
-  const enqueue = (label: string, job: () => Promise<unknown>) => {
-    queue = queue.then(job).catch((e) => ctx.log?.(`error en ${label}: ${e instanceof Error ? e.message : e}`));
+  /** Encola el trabajo (uno a la vez) y devuelve su resultado, o undefined si falló. */
+  const enqueue = <T>(label: string, job: () => Promise<T>): Promise<T | undefined> => {
+    const run = queue.then(job).catch((e) => { ctx.log?.(`error en ${label}: ${e instanceof Error ? e.message : e}`); return undefined; });
+    queue = run;
+    return run;
   };
   const patrol = (repo: string, why: string) => {
     if (pending.has(repo)) return false;
@@ -363,8 +453,12 @@ export function startAgent(ctx: AgentCtx, opts: { port: number; host: string; se
       const body = JSON.parse(raw.toString("utf8") || "{}");
       if (path === "/evento") {
         if (!body?.action || !Array.isArray(body?.hits)) return send(res, 400, { error: "se espera un registro de Guardia" });
-        enqueue("evento de Guardia", () => handleGuardia(ctx, watch, body as EvidenceRecord));
-        return send(res, 202, { recibido: true });
+        const job = enqueue("evento de Guardia", () => handleGuardia(ctx, watch, body as EvidenceRecord));
+        // ?esperar=MS: Guardia espera el issue para mostrarlo en el mismo bloqueo (con tope).
+        const wait = Math.min(Number(new URL(req.url ?? "/", "http://vigia").searchParams.get("esperar")) || 0, 8000);
+        if (!wait) return send(res, 202, { recibido: true });
+        const r = await Promise.race([job, new Promise<undefined>((ok) => setTimeout(() => ok(undefined), wait))]);
+        return send(res, 200, { recibido: true, issue: r?.issue ?? null, nuevo: r?.nuevo ?? null });
       }
       if (path === "/patrullar") {
         const repo = String(body?.repo ?? "");

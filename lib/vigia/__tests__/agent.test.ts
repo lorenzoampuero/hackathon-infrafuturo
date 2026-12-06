@@ -3,7 +3,8 @@ import { createHmac } from "node:crypto";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AnomalyWatch, handleGuardia, openIssue, triage, verifySignature, type AgentCtx, type AgentEvent } from "../agent";
+import { AnomalyWatch, handleGuardia, openFixPR, openIssue, triage, verifySignature, type AgentCtx, type AgentEvent } from "../agent";
+import type { Arreglo } from "../arreglos";
 import type { EvidenceRecord } from "../guardia/evidence";
 import type { ChatProvider } from "../legal/providers";
 
@@ -78,7 +79,8 @@ describe("agente de fondo", () => {
     await handleGuardia(ctx, w, rec("2026-12-06T10:01:00Z"));
     const r = await handleGuardia(ctx, w, rec("2026-12-06T10:02:00Z"));
     expect(r.issue).toBe("https://github.com/a/b/issues/9");
-    expect(posted.labels).toEqual(["vigia"]);
+    expect(posted.labels).toEqual(["vigia", "guardia", "prioridad:alta"]);
+    expect(posted.body).toContain("### Qué hacer");
     expect(posted.body).toContain("<!-- vigia:sesion-s1 -->");
     const log = readFileSync(join(work, ".vigia", "agente.jsonl"), "utf8").trim().split("\n");
     expect(log).toHaveLength(3);
@@ -103,5 +105,41 @@ describe("agente de fondo", () => {
     const again = await handleGuardia(ctx, w, { ...deny, ts: "2026-12-06T10:01:00Z" });
     expect(again).toMatchObject({ nuevo: false });
     expect(posts).toHaveLength(1);
+  });
+
+  it("abre el PR del arreglo en una rama propia, lo enlaza al issue y no lo duplica", async () => {
+    const calls: Array<{ m: string; url: string; body?: any }> = [];
+    let prs: any[] = [];
+    const f = (async (url: string, init?: RequestInit) => {
+      const m = init?.method ?? "GET";
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+      calls.push({ m, url, body });
+      const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status });
+      if (m === "GET" && url.includes("/pulls?")) return json(prs);
+      if (m === "GET" && url.endsWith("/repos/a/b")) return json({ default_branch: "main" });
+      if (m === "GET" && url.includes("/git/ref/heads/main")) return json({ object: { sha: "base-sha" } });
+      if (m === "POST" && url.endsWith("/git/refs")) return json({});
+      if (m === "GET" && url.includes("/contents/src/agenda.ts")) return json({ sha: "file-sha" });
+      if (m === "PUT") return json({});
+      if (m === "POST" && url.endsWith("/pulls")) { prs = [{ html_url: "https://github.com/a/b/pull/12" }]; return json({ html_url: "https://github.com/a/b/pull/12", number: 12 }); }
+      if (m === "POST" && url.includes("/comments")) return json({});
+      return json({}, 404);
+    }) as typeof fetch;
+    const ctx = { work: tmpdir(), providers: [], tokens: ["t"], company: { name: "x" }, f } as unknown as AgentCtx;
+    const a: Arreglo = { findingId: "abc123", path: "src/agenda.ts", antes: "log(rut)", despues: "log([rut omitido])", que: "deja de imprimir el RUT" };
+
+    expect(await openFixPR(ctx, "a/b", "[Vigía] Log que imprime datos personales", a, "LGPD vigente", 4)).toEqual({ url: "https://github.com/a/b/pull/12", nuevo: true });
+    expect(calls.find((c) => c.url.endsWith("/git/refs"))?.body).toEqual({ ref: "refs/heads/vigia/arreglo-abc123", sha: "base-sha" });
+    const put = calls.find((c) => c.m === "PUT")!;
+    expect(Buffer.from(put.body.content, "base64").toString("utf8")).toBe("log([rut omitido])");
+    expect(put.body).toMatchObject({ branch: "vigia/arreglo-abc123", sha: "file-sha" });
+    const pr = calls.find((c) => c.m === "POST" && c.url.endsWith("/pulls"))!.body;
+    expect(pr).toMatchObject({ head: "vigia/arreglo-abc123", base: "main" });
+    expect(pr.body).toContain("Closes #4");
+    expect(pr.body).toContain("Verificado");
+    expect(calls.some((c) => c.url.endsWith("/issues/4/comments"))).toBe(true);
+
+    expect(await openFixPR(ctx, "a/b", "[Vigía] Log", a, "x", 4)).toEqual({ url: "https://github.com/a/b/pull/12", nuevo: false });
+    expect(calls.filter((c) => c.m === "POST" && c.url.endsWith("/pulls"))).toHaveLength(1);
   });
 });

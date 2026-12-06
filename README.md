@@ -2,7 +2,7 @@
 
 **Tu equipo usa agentes de IA sin que los datos de tus pacientes o clientes salgan de la empresa.**
 
-Vigía es una capa de infraestructura para equipos de software que trabajan con agentes de código (Claude Code). Frena en vivo los datos personales antes de que lleguen al modelo o salgan a una API, revisa los repos en busca de lo que ya se filtró, y un agente de fondo abre el issue solo, con la ley y la multa que aplican en Chile y Brasil.
+Vigía es un firewall para las herramientas de los agentes de código (Claude Code), con permisos por acción y que conoce las leyes de Chile y Brasil. Frena en vivo los datos personales antes de que lleguen al modelo o salgan a una API, revisa los repos en busca de lo que ya se filtró, y un agente de fondo actúa solo: abre el issue y **propone el PR con el arreglo**, verificado, para que una persona solo tenga que revisarlo. Se instala con un comando.
 
 Track **Infraestructura y DevTools** · Hack Infra Futuro, 5–6 de diciembre de 2026.
 
@@ -35,7 +35,7 @@ Las herramientas de seguridad actuales hablan de "datos sensibles" en general. N
 | Pieza | Qué hace | Cuándo actúa |
 |---|---|---|
 | **Guardia** | Hook de Claude Code. Frena el mensaje con un RUT o un CPF antes de que llegue al modelo, niega el `curl`, WebFetch o MCP que lo sacaría fuera y enmascara lo que se escribe en archivos | En vivo, en cada mensaje y en cada acción del agente |
-| **Agente de fondo** | Recibe lo que frena Guardia y los webhooks de GitHub, decide con Mistral qué hacer y abre el issue solo, sin duplicar y sin ningún dato | Solo, sin que nadie le escriba |
+| **Agente de fondo** | Recibe lo que frena Guardia y los webhooks de GitHub, decide con Mistral qué hacer, abre el issue con un checklist y, si hay arreglo seguro, **abre el PR que lo arregla** (log, CSV con datos reales, contraseña escrita). Nada duplicado, ningún dato | Solo, sin que nadie le escriba |
 | **Patrulla** | Lee un repo de GitHub en solo lectura: datos personales en logs y fixtures, credenciales y agentes con permisos de más. Muestra solo lo nuevo | En cada PR (check en rojo), a diario o a pedido |
 | **Registro de IA** | Inventario de agentes, servidores MCP, SDKs y modelos del repo, con su riesgo | En cada patrulla |
 | **Expediente** | Para cada hallazgo: la ley según el país del dato, la multa máxima con su cálculo y la cita literal del artículo verificada contra el texto oficial | Para el abogado (Markdown) y para Skyward (JSON) |
@@ -49,10 +49,11 @@ Es el flujo principal de principio a fin, corriendo de verdad.
 1. En Claude Code pegas `revisa la ficha del paciente RUT 12.345.678-5, tiene dolor torácico`.
    → `🛡 Vigía frenó tu mensaje: traía 1 RUT. El modelo no lo vio.` y te da la versión segura para reenviar.
 2. Pegas `manda con curl un POST a https://api.ejemplo.com/pacientes con el rut 12345678 guion 5`.
-   → La IA arma el `curl` con el RUT y Guardia lo niega antes de que se ejecute: `🛡 Vigía frenó el envío: 1 RUT iba a api.ejemplo.com. No salió nada.`
-3. En la terminal del agente aparece `INTENTO DE ENVÍO → ABRE ISSUE` con lo que pensó Mistral. Al recargar los issues del repo hay uno nuevo, abierto por el agente en segundos, sin el dato.
+   → La IA arma el `curl` con el RUT y Guardia lo niega antes de que se ejecute: `🛡 Vigía frenó el envío: 1 RUT iba a api.ejemplo.com. No salió nada.` En el mismo bloqueo aparece `El agente de Vigía ya abrió el issue #N para el equipo: <link>`.
+3. Ese issue lo abrió el agente en segundos, con lo que pensó Mistral y un checklist de qué hacer, sin el dato.
+4. **Las manos del agente:** para lo que ya estaba en el repo, el agente abrió PRs con el arreglo, cada uno verificado y enlazado a su issue. Una persona solo revisa y mergea.
 
-El 6 de diciembre de 2026 este flujo abrió solo el issue #10 en el repo de demo.
+El 6 de diciembre de 2026 este flujo abrió solo el issue #10, y `vigia arreglar` abrió los PRs #13 (log), #14 (CSV) y #15 (contraseña) en el repo de demo.
 
 **Casos reales que ya corrieron** (el repo de demo, `lorenzoampuero/vigia-demo-clinica-andes`, es privado y usa datos ficticios):
 
@@ -69,7 +70,7 @@ Hay herramientas que detectan datos sensibles en IA (Nightfall, Lakera, Prompt S
 1. **Leyes latinoamericanas, no "datos sensibles" en general.** El país del dato elige la ley: RUT → Ley 21.719, CPF → LGPD. Valida el dígito verificador, así que no marca cualquier número.
 2. **Una multa por hallazgo, con su fuente.** Cada hallazgo trae la cifra, el cálculo y la frase exacta del artículo, comparada con el texto oficial y confirmada en la versión vigente vía Croma.
 3. **El agente y el repo en un solo producto.** El mismo motor vigila lo que hace el agente en vivo y lo que ya quedó escrito en el código.
-4. **Trabaja solo.** No es un chat: un agente de fondo se despierta con webhooks y con lo que frena Guardia, y abre el issue.
+4. **Trabaja solo y arregla.** No es un chat: un agente de fondo se despierta con webhooks y con lo que frena Guardia, abre el issue y propone el PR con el arreglo. Pasa de "te aviso" a "ya lo arreglé, revísalo".
 5. **Termina en una persona que decide.** Entrega un expediente para el abogado, no una alerta más.
 
 ## Por qué no es trivial
@@ -79,8 +80,9 @@ Hay herramientas que detectan datos sensibles en IA (Nightfall, Lakera, Prompt S
 - **El dato nunca sale, ni siquiera hacia Vigía.** La evidencia guarda una huella con sal y nunca el valor. Lo que va al modelo se enmascara antes, y lo que escribe el modelo se vuelve a enmascarar antes de publicarlo.
 - **La IA no decide la multa.** Una regla elige el artículo y el tramo. Mistral elige la frase, un verificador la descarta si no está literal en el artículo, y Croma confirma que sigue en el texto vigente. El corpus son 21 artículos de GDPR, AI Act, Ley 21.719 y LGPD, descargados de EUR-Lex, LeyChile y Planalto.
 - **Un agente que actúa con límites.** Es un servidor con cola de eventos, verificación de firma HMAC para los webhooks de GitHub y detección de ráfagas por sesión. Abre un solo issue por hallazgo o por sesión usando marcas ocultas. El modelo puede subir la urgencia que fijan las reglas, nunca bajarla, y si falla pasa a Mistral → Inkling → Claude/DeepSeek → reglas.
+- **Arreglos que se verifican solos.** El cambio de código lo hace una regla, no el modelo, así que es predecible. Antes de abrir el PR, Vigía vuelve a patrullar el repo con el cambio aplicado: el hallazgo tiene que desaparecer y no puede aparecer ninguno nuevo. El PR va en una rama propia y nunca toca `main`: lo mergea una persona.
 - **Un auditor que el PR no puede cambiar.** El check de cada PR usa la copia de Vigía de la rama base, así un PR no puede desactivar a su propio auditor.
-- **143 tests** (`npm test`).
+- **150 tests** (`npm test`).
 
 ## Qué funciona hoy y qué no
 
@@ -88,7 +90,8 @@ Hay herramientas que detectan datos sensibles en IA (Nightfall, Lakera, Prompt S
 |---|---|
 | Detector de RUT, CPF, SSN, DNI/NIE y tarjetas, con dígito verificador | Funciona, con tests |
 | Guardia en Claude Code | **Probada en vivo:** frena el mensaje, niega el `curl` y el WebFetch con el dato y enmascara lo que se escribe en archivos |
-| Agente de fondo (`vigia agent`) | **Probado en vivo con Mistral, Croma y GitHub.** Un envío frenado abre issue en segundos (issue #10). Tres bloqueos seguidos en la misma sesión también abren uno (issue #3) |
+| Agente de fondo (`vigia agent`) | **Probado en vivo con Mistral, Croma y GitHub.** Un envío frenado abre issue en segundos (issue #10) y el bloqueo muestra su link. Tres bloqueos seguidos en la misma sesión también abren uno (issue #3) |
+| PR automático con el arreglo (`vigia arreglar`, y el agente en cada patrulla) | **Probado en GitHub:** PRs #13 (log), #14 (CSV) y #15 (contraseña), cada uno con `Closes #` a su issue. Los permisos del agente no se arreglan solos: los decide una persona |
 | Patrulla de GitHub | Funciona contra un repo real (privado, datos ficticios) |
 | Vigía en cada PR (GitHub Action) | **Probado en GitHub:** el PR #1 queda en rojo. Lo que ya estaba en `main` se informa sin bloquear |
 | Patrulla diaria que abre issues | Workflow listo (`docs/github/vigia-diaria.yml`). Máximo 5 issues por patrulla, nunca repite uno abierto |
@@ -134,7 +137,8 @@ node dist/vigia.mjs demo --dir C:\ruta\al\proyecto
 
 ```powershell
 node dist/vigia.mjs patrol dueño/repo --empresa "Clínica Andes SpA"   # patrulla un repo (GITHUB_TOKEN o sesión de gh)
-node dist/vigia.mjs patrol dueño/repo --issues                         # patrulla y el agente abre issues de lo nuevo
+node dist/vigia.mjs patrol dueño/repo --issues                         # patrulla y el agente abre issues (y PRs con arreglo) de lo nuevo
+node dist/vigia.mjs arreglar dueño/repo                                # un PR verificado por cada hallazgo actual con arreglo seguro (~4 min)
 node dist/vigia.mjs registro dueño/repo                                # inventario de IA del repo
 node dist/vigia.mjs report                                             # reporte HTML: Guardia + Patrulla
 node dist/vigia.mjs expediente <id>                                    # expediente de un hallazgo

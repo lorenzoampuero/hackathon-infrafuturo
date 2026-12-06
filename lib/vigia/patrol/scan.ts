@@ -17,24 +17,25 @@ import type { Jurisdiction } from "../laws";
 
 export interface RepoFile { path: string; text: string }
 
-const LOG_SINK = /(console\.(log|info|warn|error|debug)|\bprint\s*\(|\blogger\.\w+|\blogging\.\w+|\blog\.\w+\(|System\.out\.print|fmt\.Print|Log\.[dievw]\()/;
+export const LOG_SINK = /(console\.(log|info|warn|error|debug)|\bprint\s*\(|\blogger\.\w+|\blogging\.\w+|\blog\.\w+\(|System\.out\.print|fmt\.Print|Log\.[dievw]\()/;
 const ANALYTICS = /(analytics|mixpanel|segment|gtag|amplitude|posthog|hotjar|datadog|sentry)\b.*\b(track|identify|capture|setUser|log|send)/i;
 const FIELD_JURISDICTION: Array<[RegExp, Jurisdiction]> = [
   [/\b(rut|run)\b/i, "CL"], [/\bcpf\b/i, "BR"], [/\b(dni|nie|nif)\b/i, "EU"], [/\bssn\b/i, "US"],
 ];
-const PERSONAL_FIELD = /\b\w*(rut|run|cpf|dni|nie|nif|ssn|cedula|c[ée]dula|passport|pasaporte|email|correo|telefono|tel[ée]fono|phone|direccion|direcci[óo]n|diagnos\w*|salud|health)\w*\b/i;
+export const PERSONAL_FIELD = /\b\w*(rut|run|cpf|dni|nie|nif|ssn|cedula|c[ée]dula|passport|pasaporte|email|correo|telefono|tel[ée]fono|phone|direccion|direcci[óo]n|diagnos\w*|salud|health)\w*\b/i;
 const SECRETS: Array<[string, RegExp]> = [
   ["aws_access_key", /\bAKIA[0-9A-Z]{16}\b/],
   ["private_key", /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],
   ["generic_secret", /\b(api[_-]?key|secret|token|password|passwd)\b\s*[:=]\s*['"][^'"\s]{8,}['"]/i],
   // postgresql://usuario:clave@host — contraseña dentro de una URL de conexión.
-  ["url_credentials", /\b[a-z][a-z0-9+.-]*:\/\/[^:\s\/'"@]+:[^@\s\/'"]{4,}@/i],
+  // Una referencia a variable de entorno (${DB_PASSWORD} o $DB_PASSWORD) no es una credencial.
+  ["url_credentials", /\b[a-z][a-z0-9+.-]*:\/\/[^:\s\/'"@]+:(?!\$\{?[A-Za-z_]\w*\}?@)[^@\s\/'"]{4,}@/i],
 ];
 const STRING = /f?(["'`])(?:\\.|(?!\1).)*\1/g;
 const INTERP = /\$?\{([^}]*)\}/g;
 
 /** Quita el texto literal de los strings y deja las interpolaciones (`${p.rut}` sí cuenta). */
-function codeOnly(line: string): string {
+export function codeOnly(line: string): string {
   return line.replace(STRING, (s) => " " + [...s.matchAll(INTERP)].map((m) => m[1]).join(" ") + " ");
 }
 

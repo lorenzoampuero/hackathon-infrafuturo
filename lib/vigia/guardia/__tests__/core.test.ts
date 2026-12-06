@@ -32,6 +32,9 @@ describe("decide", () => {
       expect(d.message).not.toContain(RUT);
       // Lo primero que se lee: qué se frenó y a dónde iba.
       expect(d.message).toMatch(new RegExp(`^🛡 Vigía frenó el envío: 1 RUT iba (a )?${dest.replace(/\./g, "\\.")}\\. No salió nada\\.`));
+      // Al modelo: que no ofrezca saltarse Vigía y que use la etiqueta.
+      expect(d.message).toContain("ni sugieras desactivar Vigía");
+      expect(d.message).toContain("[RUT·CL]");
     }
   });
 

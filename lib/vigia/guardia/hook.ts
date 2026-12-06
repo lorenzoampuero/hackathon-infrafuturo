@@ -26,18 +26,25 @@ async function main() {
     } catch {
       // Sin evidencia igual se protege el dato.
     }
-    const out = hookOutput(decision);
-    if (out) process.stdout.write(JSON.stringify(out));
     // Despierta al agente de fondo (vigia agent). Solo viaja el registro enmascarado; si no responde, se sigue.
+    // Cuando niega un envío, espera un poco el issue que abre el agente para mostrarlo en el mismo bloqueo.
     const agent = process.env.VIGIA_AGENT_URL?.trim();
+    const esperar = decision.action === "deny_tool" ? Number(process.env.VIGIA_ESPERA_MS ?? 4000) : 0;
     if (agent) {
       try {
-        await fetch(`${agent.replace(/\/$/, "")}/evento`, {
+        const r = await fetch(`${agent.replace(/\/$/, "")}/evento${esperar ? `?esperar=${esperar - 500}` : ""}`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(record), signal: AbortSignal.timeout(800),
+          body: JSON.stringify(record), signal: AbortSignal.timeout(esperar || 800),
         });
-      } catch { /* agente apagado: Guardia no depende de él */ }
+        const issue = esperar ? ((await r.json()) as { issue?: string | null }).issue : null;
+        if (issue && decision.message) {
+          const n = /\/issues\/(\d+)/.exec(issue)?.[1];
+          decision.message += `\nEl agente de Vigía ya abrió el issue${n ? ` #${n}` : ""} para el equipo: ${issue}`;
+        }
+      } catch { /* agente apagado o lento: Guardia no depende de él */ }
     }
+    const out = hookOutput(decision);
+    if (out) process.stdout.write(JSON.stringify(out));
   } catch (err) {
     // Fail-open. Con VIGIA_DEBUG=1 se ve la causa en stderr.
     if (process.env.VIGIA_DEBUG) process.stderr.write(`vigia: ${String(err)}\n`);

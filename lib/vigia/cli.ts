@@ -8,6 +8,7 @@
  *     en un PR: --repo <dueño/repo> --commit <sha> --ci  (falla si el PR agrega algo con multa)
  *     programada: --issues  el agente abre issues de lo nuevo (sin duplicar; --max-issues N)
  * vigia registro <dueño/repo>|--dir   inventario de IA del repo (agentes, MCP, modelos, riesgo)
+ * vigia arreglar <dueño/repo>       el agente abre un PR verificado por cada hallazgo con arreglo seguro
  * vigia agent [--port 8787] [--repo dueño/repo]   agente de fondo: webhooks de GitHub y Guardia → Mistral → issues
  * vigia expediente <id>              escribe el expediente (Skyward JSON + memo del abogado)
  * vigia report                       genera la pantalla HTML del último informe
@@ -24,7 +25,7 @@ import { LAWS, type LawId } from "./laws";
 import { formatMoney, type CompanyProfile } from "./fines";
 import { scanRepo } from "./patrol/scan";
 import { fetchGithubRepoFromEnv, githubTokens, readLocalDir } from "./patrol/sources";
-import { actOnReport, startAgent, type AgentCtx } from "./agent";
+import { actOnReport, proponerArreglos, startAgent, type AgentCtx } from "./agent";
 import { chatProvidersFromEnv, mistralChat, type ChatProvider } from "./legal/providers";
 import { GUION, runDemoChecks } from "./demo";
 import { buildReport, legalEngineFromEnv, loadPrevious, officialFromEnv, saveReport, type PatrolReport } from "./run";
@@ -172,7 +173,7 @@ async function main() {
         // Patrulla programada (cron): el agente decide y abre issues de lo nuevo, sin duplicar.
         if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("--issues necesita un repo de GitHub (dueño/repo o --repo)");
         console.log("\nAgente:");
-        const res = await actOnReport(agentCtx(company, repo), report, registro);
+        const res = await actOnReport(agentCtx(company, repo), report, registro, dir ? undefined : files);
         if (!res.length) console.log("  nada nuevo que reportar");
       }
       if (has("--ci")) {
@@ -185,6 +186,20 @@ async function main() {
           process.exitCode = 1;
         } else console.log("\nVigía: nada nuevo con multa en este PR. Check en verde.");
       }
+      break;
+    }
+    case "arreglar": {
+      // El agente propone un PR verificado para cada hallazgo actual que tenga arreglo seguro.
+      const repo = positional[0];
+      if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("Uso: vigia arreglar <dueño/repo>");
+      const company: CompanyProfile = { name: flag("--empresa") ?? "Clínica Andes SpA (demo)", sme: has("--pyme") };
+      const src = await fetchGithubRepoFromEnv(repo);
+      const findings = scanRepo(src.files, { repo });
+      const engine = await legalEngineFromEnv();
+      const report = await buildReport(repo, src.commit, findings, company, engine, loadPrevious(work, repo), new Date(), null);
+      console.log(`Patrulla de ${repo} @ ${src.commit.slice(0, 7)}: ${findings.length} hallazgos. Busco los que tienen arreglo seguro…`);
+      const prs = await proponerArreglos(agentCtx(company, repo), report, src.files);
+      console.log(prs.length ? `\n${prs.length} PR(s) con arreglo:\n${prs.map((p) => `  ${p.pr}`).join("\n")}` : "\nNingún hallazgo tiene un arreglo automático seguro.");
       break;
     }
     case "agent": {
@@ -257,7 +272,7 @@ async function main() {
       break;
     }
     default:
-      console.log("Uso: vigia <install|uninstall|evidence|patrol|registro|agent|demo|expediente|report>");
+      console.log("Uso: vigia <install|uninstall|evidence|patrol|arreglar|registro|agent|demo|expediente|report>");
   }
 }
 

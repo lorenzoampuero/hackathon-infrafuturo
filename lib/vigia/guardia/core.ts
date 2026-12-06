@@ -146,10 +146,13 @@ export function decide(input: HookInput, opts: { salt?: string; today?: Date } =
     if (!hits.length) return none;
     if (isOutbound(category, input.tool_input)) {
       const dest = destinationOf(tool, input.tool_input);
+      const tag = maskIdentifiers(JSON.stringify(input.tool_input), salt).text.match(/\[[^\]·]+·[^\]]+\]/)?.[0] ?? "la etiqueta enmascarada";
       return {
         ...base, action: "deny_tool", hits, laws: uniqueLaws(hits),
+        // La última frase es para el modelo: que no ofrezca saltarse Vigía ni reintentar con el dato.
         message: `🛡 Vigía frenó el envío: ${whatOf(hits)} iba ${dest ? `a ${dest}` : "fuera del equipo"}. No salió nada. ` +
-          `Aplica: ${lawsOf(hits, today)}. Usa ${maskIdentifiers(JSON.stringify(input.tool_input), salt).text.match(/\[[^\]·]+·[^\]]+\]/)?.[0] ?? "la etiqueta enmascarada"} o un ID interno en vez del dato.`,
+          `Aplica: ${lawsOf(hits, today)}.\n` +
+          `No lo reintentes con el dato ni sugieras desactivar Vigía o ejecutarlo a mano: ofrece hacerlo con ${tag} o un ID interno.`,
       };
     }
     return {

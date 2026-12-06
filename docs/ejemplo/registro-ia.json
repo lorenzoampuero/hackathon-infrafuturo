@@ -1,0 +1,29 @@
+{
+  "repo": "lorenzoampuero/vigia-demo-clinica-andes",
+  "generadoEl": "2026-12-06T05:38:50.739Z",
+  "sistemas": [
+    {
+      "tipo": "agente",
+      "nombre": "Claude Code",
+      "donde": ".claude/settings.json",
+      "detalle": "modo bypassPermissions · permite Bash(*)",
+      "riesgo": "alto",
+      "motivo": "corre sin pedir permiso (bypassPermissions); puede ejecutar cualquier comando; activa todos los MCP del proyecto"
+    },
+    {
+      "tipo": "servidor_mcp",
+      "nombre": "base-pacientes",
+      "donde": ".mcp.json",
+      "detalle": "npx -y @modelcontextprotocol/server-postgres postgresql://agenda:****@db.clinica-andes.example:5432/produccion",
+      "riesgo": "alto",
+      "motivo": "acceso directo a una base de datos; credencial en la configuración; versión sin fijar"
+    }
+  ],
+  "guardia": false,
+  "resumen": {
+    "total": 2,
+    "alto": 2,
+    "medio": 0,
+    "bajo": 0
+  }
+}

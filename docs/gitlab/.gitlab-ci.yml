@@ -1,0 +1,43 @@
+# Vigía en GitLab (plantilla del MVP: misma CLI que en GitHub, sin probar todavía en un GitLab real).
+# - En cada Merge Request: falla si el MR agrega datos personales o credenciales con multa.
+# - En un pipeline programado (CI/CD → Schedules): patrulla diaria + registro de IA.
+# Copia .github/vigia/vigia.mjs (el bundle de `npm run build`) a vigia/vigia.mjs en tu repo.
+# Variables (Settings → CI/CD → Variables, enmascaradas): MISTRAL_API_KEY, CROMA_API_KEY.
+# Abrir issues automáticamente en GitLab queda para la siguiente versión: hoy el agente
+# escribe cada acción en .vigia/acciones/*.md y se guarda como artefacto.
+
+stages: [vigia]
+
+.vigia:
+  stage: vigia
+  image: node:22-slim
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - .vigia/reporte.html
+      - .vigia/resumen-pr.md
+      - .vigia/registro-ia.md
+      - .vigia/acciones/
+
+vigia-merge-request:
+  extends: .vigia
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    # La copia de Vigía de la rama destino: un MR no puede cambiar a su propio auditor.
+    - git fetch --depth=1 origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - mkdir -p /tmp/base && git --work-tree=/tmp/base checkout "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" -- .
+    - node /tmp/base/vigia/vigia.mjs patrol --dir /tmp/base --repo "$CI_PROJECT_PATH" --commit "$CI_MERGE_REQUEST_DIFF_BASE_SHA" > /dev/null
+    - node /tmp/base/vigia/vigia.mjs patrol --dir . --repo "$CI_PROJECT_PATH" --commit "$CI_COMMIT_SHA" --ci
+  after_script:
+    - node vigia/vigia.mjs report || true
+
+vigia-diaria:
+  extends: .vigia
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  script:
+    - node vigia/vigia.mjs registro --dir . --repo "$CI_PROJECT_PATH"
+    - node vigia/vigia.mjs patrol --dir . --repo "$CI_PROJECT_PATH" --commit "$CI_COMMIT_SHA"
+    - node vigia/vigia.mjs report

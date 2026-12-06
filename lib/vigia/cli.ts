@@ -6,6 +6,9 @@
  * vigia patrol --dir <carpeta>       patrulla una carpeta local
  *     opciones: --empresa "Nombre"  --pyme  --ventas-eur N  --ventas-brl N
  *     en un PR: --repo <dueño/repo> --commit <sha> --ci  (falla si el PR agrega algo con multa)
+ *     programada: --issues  el agente abre issues de lo nuevo (sin duplicar; --max-issues N)
+ * vigia registro <dueño/repo>|--dir   inventario de IA del repo (agentes, MCP, modelos, riesgo)
+ * vigia agent [--port 8787] [--repo dueño/repo]   agente de fondo: webhooks de GitHub y Guardia → Mistral → issues
  * vigia expediente <id>              escribe el expediente (Skyward JSON + memo del abogado)
  * vigia report                       genera la pantalla HTML del último informe
  * Todo se guarda en .vigia/ de la carpeta actual.
@@ -20,10 +23,13 @@ import { readEvidence, type EvidenceRecord } from "./guardia/evidence";
 import { LAWS, type LawId } from "./laws";
 import { formatMoney, type CompanyProfile } from "./fines";
 import { scanRepo } from "./patrol/scan";
-import { fetchGithubRepoFromEnv, readLocalDir } from "./patrol/sources";
+import { fetchGithubRepoFromEnv, githubTokens, readLocalDir } from "./patrol/sources";
+import { actOnReport, startAgent, type AgentCtx } from "./agent";
+import { chatProvidersFromEnv, mistralChat } from "./legal/providers";
 import { buildReport, legalEngineFromEnv, loadPrevious, officialFromEnv, saveReport, type PatrolReport } from "./run";
 import { lawyerMemo, skywardEvidence } from "./expediente";
 import { renderReport } from "./report-html";
+import { buildRegistro, registroMarkdown, tipoLabel, type RegistroIA } from "./registro";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -37,8 +43,28 @@ const argv = process.argv.slice(2);
 const cmd = argv[0];
 const flag = (name: string) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
 const has = (name: string) => argv.includes(name);
-const positional = argv.slice(1).filter((a, i, all) => !a.startsWith("--") && !(i > 0 && all[i - 1].startsWith("--") && !["--pyme", "--global", "--ci"].includes(all[i - 1])));
+const positional = argv.slice(1).filter((a, i, all) => !a.startsWith("--") && !(i > 0 && all[i - 1].startsWith("--") && !["--pyme", "--global", "--ci", "--issues"].includes(all[i - 1])));
 const work = process.cwd();
+
+function saveRegistro(r: RegistroIA): RegistroIA {
+  mkdirSync(join(work, ".vigia"), { recursive: true });
+  writeFileSync(join(work, ".vigia", "registro-ia.json"), JSON.stringify(r, null, 2) + "\n", "utf8");
+  writeFileSync(join(work, ".vigia", "registro-ia.md"), registroMarkdown(r), "utf8");
+  return r;
+}
+
+function agentCtx(company: CompanyProfile, issueRepo?: string): AgentCtx {
+  return {
+    // Triage: Mistral rápido (VIGIA_AGENT_MODEL, por defecto mistral-small-latest); luego los demás proveedores.
+    work, company, issueRepo, tokens: githubTokens(),
+    providers: [
+      ...(process.env.MISTRAL_API_KEY ? [mistralChat(process.env.MISTRAL_API_KEY.trim(), fetch, process.env.VIGIA_AGENT_MODEL?.trim() || "mistral-small-latest")] : []),
+      ...chatProvidersFromEnv().filter((p) => p.name !== "mistral"),
+    ],
+    maxIssues: flag("--max-issues") ? Number(flag("--max-issues")) : 5,
+    log: (l) => console.log(`  ${new Date().toISOString().slice(11, 19)} ${l}`),
+  };
+}
 
 function lastReport(): PatrolReport {
   const file = join(work, ".vigia", "ultimo-informe.json");
@@ -99,6 +125,7 @@ async function main() {
         const gh = await fetchGithubRepoFromEnv(repo);
         files = gh.files; commit = gh.commit;
       }
+      const registro = saveRegistro(buildRegistro(files, repo));
       const findings = scanRepo(files, { repo });
       const engine = await legalEngineFromEnv();
       const official = await officialFromEnv(work, findings, company);
@@ -118,7 +145,8 @@ async function main() {
         }
         for (const e of report.official.errors) console.log(`Croma no respondió: ${e}`);
       }
-      console.log(`${report.diff.added.length} nuevos · ${report.diff.kept.length} siguen abiertos · ${report.diff.resolved.length} resueltos\n`);
+      console.log(`Registro de IA: ${registro.resumen.total} sistema(s), ${registro.resumen.alto} de riesgo alto · .vigia/registro-ia.md`);
+      console.log(`${report.diff.added.length} nuevos ·${report.diff.kept.length} siguen abiertos · ${report.diff.resolved.length} resueltos\n`);
       for (const it of report.items) {
         const worst = it.exposures[0];
         console.log(`${report.diff.added.includes(it.finding.id) ? "NUEVO " : "      "}[${it.finding.id}] ${it.finding.title}`);
@@ -135,6 +163,13 @@ async function main() {
           + (report.official ? ` · ${live} confirmada(s) hoy en Croma` : ""));
       }
       console.log(`\nInforme: .vigia/ultimo-informe.json · "vigia report" para la pantalla · "vigia expediente <id>" para el abogado`);
+      if (has("--issues")) {
+        // Patrulla programada (cron): el agente decide y abre issues de lo nuevo, sin duplicar.
+        if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("--issues necesita un repo de GitHub (dueño/repo o --repo)");
+        console.log("\nAgente:");
+        const res = await actOnReport(agentCtx(company, repo), report, registro);
+        if (!res.length) console.log("  nada nuevo que reportar");
+      }
       if (has("--ci")) {
         const ci = ciResult(report);
         for (const a of ci.annotations) console.log(a);
@@ -145,6 +180,36 @@ async function main() {
           process.exitCode = 1;
         } else console.log("\nVigía: nada nuevo con multa en este PR. Check en verde.");
       }
+      break;
+    }
+    case "agent": {
+      const port = Number(flag("--port") ?? 8787);
+      const host = flag("--host") ?? "127.0.0.1";
+      const secret = process.env.VIGIA_WEBHOOK_SECRET?.trim() || undefined;
+      const ctx = agentCtx({ name: flag("--empresa") ?? "Clínica Andes SpA (demo)", sme: has("--pyme") }, flag("--repo") ?? process.env.VIGIA_REPO?.trim());
+      startAgent(ctx, { port, host, secret });
+      console.log(`Vigía agente escuchando en http://${host}:${port}`);
+      console.log(`  IA: ${ctx.providers.map((p) => p.name).join(" → ") || "sin llave: decide con reglas"} · leyes: ${process.env.CROMA_API_KEY ? "Croma (texto vigente)" : "corpus descargado"} · GitHub: ${ctx.tokens.length ? "sí" : "no (acciones quedan en .vigia/acciones)"}`);
+      console.log(`  issues de Guardia/anomalías en: ${ctx.issueRepo ?? "(ninguno; usa --repo dueño/repo)"} · webhooks GitHub: ${secret ? "con firma" : "solo locales (define VIGIA_WEBHOOK_SECRET para exponerlo)"}`);
+      console.log("  POST /evento (Guardia) · POST /github (webhook) · POST /patrullar {repo} · GET /salud");
+      console.log("  Para que Guardia lo despierte: $env:VIGIA_AGENT_URL = \"http://127.0.0.1:" + port + "\"");
+      if (host !== "127.0.0.1" && host !== "localhost" && !secret) console.log("  OJO: escuchas fuera de este computador sin VIGIA_WEBHOOK_SECRET; /github rechazará todo lo remoto.");
+      await new Promise(() => {});
+      break;
+    }
+    case "registro": {
+      const dir = flag("--dir");
+      let repo: string, files;
+      if (dir) { repo = flag("--repo") ?? `local/${basename(resolve(dir))}`; files = readLocalDir(resolve(dir)); }
+      else {
+        repo = positional[0];
+        if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("Uso: vigia registro <dueño/repo> | --dir <carpeta>");
+        files = (await fetchGithubRepoFromEnv(repo)).files;
+      }
+      const r = saveRegistro(buildRegistro(files, repo));
+      console.log(`Registro de IA de ${repo}: ${r.resumen.total} sistema(s) · ${r.resumen.alto} alto · ${r.resumen.medio} medio · ${r.resumen.bajo} bajo · Guardia ${r.guardia ? "instalada" : "NO instalada"}`);
+      for (const s of r.sistemas) console.log(`  [${s.riesgo}] ${tipoLabel(s.tipo)} ${s.nombre} (${s.donde}): ${s.motivo}`);
+      console.log("Guardado en .vigia/registro-ia.json y .vigia/registro-ia.md");
       break;
     }
     case "expediente": {
@@ -164,12 +229,14 @@ async function main() {
     case "report": {
       const file = join(work, ".vigia", "reporte.html");
       const guardia = readEvidence(work);
-      writeFileSync(file, renderReport(lastReport(), guardia), "utf8");
+      const regFile = join(work, ".vigia", "registro-ia.json");
+      const registro = existsSync(regFile) ? (JSON.parse(readFileSync(regFile, "utf8")) as RegistroIA) : undefined;
+      writeFileSync(file, renderReport(lastReport(), guardia, registro), "utf8");
       console.log(`Pantalla: ${file}${guardia.length ? ` (incluye ${guardia.length} evento(s) de Guardia)` : ""}`);
       break;
     }
     default:
-      console.log("Uso: vigia <install|uninstall|evidence|patrol|expediente|report>");
+      console.log("Uso: vigia <install|uninstall|evidence|patrol|registro|agent|expediente|report>");
   }
 }
 

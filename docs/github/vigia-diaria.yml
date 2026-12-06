@@ -1,0 +1,56 @@
+# Vigía patrulla sola, todos los días, sin que nadie se lo pida.
+# El agente (Mistral) prioriza y redacta; las multas salen de reglas y del texto
+# oficial (Croma). Abre un issue con la etiqueta "vigia" por cada hallazgo con
+# multa (máximo 5 por patrulla) y nunca duplica: si el issue ya está abierto, lo reutiliza.
+name: Vigía · patrulla diaria
+
+on:
+  schedule:
+    - cron: "17 11 * * *" # 08:17 en Chile (UTC-3)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  patrulla:
+    name: Patrulla diaria y gobernanza de IA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # La patrulla anterior, para informar qué es nuevo y qué se resolvió.
+      - uses: actions/cache@v4
+        with:
+          path: .vigia/patrol
+          key: vigia-patrol-${{ github.run_id }}
+          restore-keys: vigia-patrol-
+
+      - name: Patrulla + agente
+        run: node repo/.github/vigia/vigia.mjs patrol --dir repo --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          CROMA_API_KEY: ${{ secrets.CROMA_API_KEY }}
+
+      - name: Reporte
+        if: always()
+        run: node repo/.github/vigia/vigia.mjs report
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vigia-diaria
+          path: |
+            .vigia/reporte.html
+            .vigia/registro-ia.md
+            .vigia/agente.jsonl
+            .vigia/acciones/

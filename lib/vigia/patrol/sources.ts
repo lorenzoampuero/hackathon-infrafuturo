@@ -27,6 +27,11 @@ export function githubToken(): string | null {
   return process.env.GITHUB_TOKEN?.trim() || ghToken();
 }
 
+/** GITHUB_TOKEN y la sesión de gh, en ese orden y sin repetir: para escribir (issues) se prueba uno y luego el otro. */
+export function githubTokens(): string[] {
+  return [...new Set([process.env.GITHUB_TOKEN?.trim(), ghToken()].filter((t): t is string => Boolean(t)))];
+}
+
 /**
  * Lee el repo con GITHUB_TOKEN y, si ese token no alcanza (401/403/404, p. ej. un token
  * sin acceso a ese repo privado), reintenta con la sesión de `gh`.

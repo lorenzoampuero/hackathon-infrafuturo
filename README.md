@@ -4,6 +4,8 @@ Vigía vigila los datos personales que pasan por los agentes de código y por lo
 
 - **Guardia.** Un hook para Claude Code. Si un prompt o una herramienta del agente lleva un RUT, un CPF o un dato de salud, lo frena o lo enmascara antes de que salga, y guarda la evidencia.
 - **Patrulla.** Lee un repo de GitHub en solo lectura y encuentra datos personales en logs y fixtures, credenciales escritas y agentes con permisos de más. Muestra solo lo que cambió desde la última vez.
+- **Registro de IA.** En cada patrulla arma solo el inventario de agentes, servidores MCP, SDKs y modelos del repo, con su riesgo (lo que pide el AI Act y la Ley 21.719 para documentar tratamientos).
+- **Agente de fondo.** Nadie le escribe "revisa esto": se despierta con los webhooks de GitHub, con lo que frena Guardia o con una ráfaga inusual, decide con Mistral qué hacer y abre el issue él mismo, sin duplicar. Las multas no las decide la IA: salen de reglas y del texto oficial.
 
 Cada hallazgo trae la ley que aplica según el país del dato, la multa máxima con su cálculo, la cita literal del artículo (verificada contra el texto oficial y confirmada en la versión vigente vía Croma) y un expediente para Skyward y el abogado.
 
@@ -26,6 +28,10 @@ El pitch está en [PITCH.md](PITCH.md). Un ejemplo real de salida está en [docs
 | Expediente JSON (Skyward) y memo Markdown (abogado) | Funciona. El formato para Skyward es una propuesta nuestra: Skyward no tiene API pública |
 | Reporte HTML | Funciona. Un solo reporte con lo que frenó Guardia (`.vigia/evidence.jsonl`), lo que encontró la Patrulla, las citas y los enlaces a cada expediente |
 | Vigía en cada Pull Request (GitHub Action) | **Probado en GitHub:** el [PR de demo](https://github.com/lorenzoampuero/vigia-demo-clinica-andes/pull/1) agrega un CPF en un log y el check queda en rojo, con la línea anotada y la multa LGPD vigente. Lo que ya estaba en `main` se informa sin bloquear |
+| Registro de IA (`vigia registro`) | Funciona, con tests. En el demo marca el MCP de Postgres con credencial y el agente con `bypassPermissions` como riesgo alto. Las credenciales quedan como `****` |
+| Agente de fondo (`vigia agent`) | **Probado en vivo con Mistral, Croma y GitHub.** Una ráfaga de 3 datos frenados por Guardia en la misma sesión abrió sola el [issue #3](https://github.com/lorenzoampuero/vigia-demo-clinica-andes/issues/3). El modelo solo puede subir la urgencia que fijan las reglas, nunca bajarla; sin llave decide con reglas |
+| Patrulla diaria que abre issues | Workflow listo (`docs/github/vigia-diaria.yml`, cron + manual, `issues: write`). Máximo 5 issues por patrulla y nunca repite uno abierto |
+| GitLab | Plantilla en `docs/gitlab/.gitlab-ci.yml` (MR + patrulla programada). **No probada en un GitLab real.** Los issues de GitLab quedan para después: hoy deja las acciones como artefacto |
 | Landing | `landing/index.html`, con el reporte real al lado |
 | Patrulla de AWS y Azure, alerta por voz (ElevenLabs), PDF | **Siguiente paso.** No está construido |
 
@@ -68,7 +74,19 @@ node dist/vigia.mjs expediente <id>
 # En un PR: patrulla la rama base y luego el PR; solo lo nuevo con multa pone el check en rojo
 node dist/vigia.mjs patrol --dir base --repo owner/repo --commit <sha-base>
 node dist/vigia.mjs patrol --dir head --repo owner/repo --commit <sha-pr> --ci
+
+# Inventario de IA del repo
+node dist/vigia.mjs registro owner/repo
+
+# Patrulla programada: el agente abre issues de lo nuevo (sin duplicar)
+node dist/vigia.mjs patrol owner/repo --issues
+
+# Agente de fondo: escucha webhooks de GitHub y eventos de Guardia
+node dist/vigia.mjs agent --port 8787 --repo owner/repo
+$env:VIGIA_AGENT_URL = "http://127.0.0.1:8787"   # así Guardia lo despierta
 ```
+
+El agente escucha en `127.0.0.1` y solo acepta `/evento` y `/patrullar` desde el mismo computador. Para recibir webhooks de GitHub desde afuera, define `VIGIA_WEBHOOK_SECRET` (se verifica la firma `X-Hub-Signature-256`). Usa `mistral-small-latest` para decidir rápido (`VIGIA_AGENT_MODEL` lo cambia). Lo que decide queda en `.vigia/agente.jsonl`, y sin GitHub cada acción queda en `.vigia/acciones/`.
 
 El workflow listo para copiar está en el repo de demo: `.github/workflows/vigia.yml`. Usa la copia de Vigía de la rama base, así un PR no puede cambiar a su propio auditor. `MISTRAL_API_KEY` y `CROMA_API_KEY` van como secrets del repo y son opcionales.
 

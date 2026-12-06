@@ -20,13 +20,24 @@ async function main() {
     const now = new Date();
     const decision = decide(input, { salt: process.env.VIGIA_SALT ?? "vigia", today: now });
     if (decision.action === "allow") return;
+    const record = toEvidence(decision, input.session_id, now);
     try {
-      appendEvidence(process.env.VIGIA_EVIDENCE_DIR ?? input.cwd ?? process.cwd(), toEvidence(decision, input.session_id, now));
+      appendEvidence(process.env.VIGIA_EVIDENCE_DIR ?? input.cwd ?? process.cwd(), record);
     } catch {
       // Sin evidencia igual se protege el dato.
     }
     const out = hookOutput(decision);
     if (out) process.stdout.write(JSON.stringify(out));
+    // Despierta al agente de fondo (vigia agent). Solo viaja el registro enmascarado; si no responde, se sigue.
+    const agent = process.env.VIGIA_AGENT_URL?.trim();
+    if (agent) {
+      try {
+        await fetch(`${agent.replace(/\/$/, "")}/evento`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(record), signal: AbortSignal.timeout(800),
+        });
+      } catch { /* agente apagado: Guardia no depende de él */ }
+    }
   } catch (err) {
     // Fail-open. Con VIGIA_DEBUG=1 se ve la causa en stderr.
     if (process.env.VIGIA_DEBUG) process.stderr.write(`vigia: ${String(err)}\n`);

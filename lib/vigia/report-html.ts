@@ -4,6 +4,7 @@ import { liveLabel } from "./expediente";
 import type { EvidenceRecord } from "./guardia/evidence";
 import { LAWS, type LawId } from "./laws";
 import type { PatrolReport, ReportItem } from "./run";
+import { tipoLabel, type RegistroIA } from "./registro";
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
@@ -73,7 +74,20 @@ function guardiaSection(ev: EvidenceRecord[]): string {
 </section>`;
 }
 
-export function renderReport(r: PatrolReport, guardia: EvidenceRecord[] = []): string {
+const RIESGO_COLOR: Record<string, string> = { alto: "#B91C1C", medio: "#C2410C", bajo: "#475569" };
+
+/** Inventario de IA del repo (AI Act / Ley 21.719): qué agentes, modelos y MCP hay y con qué permisos. */
+function registroSection(reg?: RegistroIA): string {
+  if (!reg) return "";
+  const rows = reg.sistemas.map((s) => `<tr><td>${esc(tipoLabel(s.tipo))}</td><td><b>${esc(s.nombre)}</b><br><code class="loc">${esc(s.donde)}</code></td>
+    <td><span class="pill" style="background:${RIESGO_COLOR[s.riesgo]}">${esc(s.riesgo)}</span></td><td>${esc(s.motivo)}</td></tr>`).join("");
+  return `<section class="block"><h2>Registro de IA</h2>
+  <p class="muted">Inventario automático de los sistemas de IA del repo: ${reg.resumen.total} en total, ${reg.resumen.alto} de riesgo alto. Guardia ${reg.guardia ? "instalada" : "<b>no instalada</b>"} en este repo. Las credenciales se guardan como ****.</p>
+  <table><thead><tr><th>Tipo</th><th>Sistema</th><th>Riesgo</th><th>Por qué</th></tr></thead><tbody>${rows}</tbody></table>
+</section>`;
+}
+
+export function renderReport(r: PatrolReport, guardia: EvidenceRecord[] = [], registro?: RegistroIA): string {
   const futura = r.items.flatMap((i) => i.exposures).filter((e) => e.currency === "CLP");
   const maxCl = futura.reduce((m, e) => Math.max(m, e.maxAmount), 0);
   const vigentes = r.items.flatMap((i) => i.exposures).filter((e) => e.status === "vigente");
@@ -124,6 +138,7 @@ ${r.official ? `<div class="official"><strong>Fuente oficial al día, vía Croma
     return `${esc(l.name)}: ${ok} de ${l.articles.length} artículos iguales al texto vigente${chg.length ? `; <b>cambiaron ${esc(chg.join(", "))}</b>` : ""}${miss.length ? `; Croma no trae ${esc(miss.join(", "))}` : ""}.`;
   }).join(" ")}</div>` : ""}
 ${guardiaSection(guardia)}
+${registroSection(registro)}
 <h2>Patrulla en GitHub</h2>
 ${r.diff.resolved.length ? `<div class="resolved">Resuelto desde la patrulla anterior: ${r.diff.resolved.map((x) => esc(x.title)).join("; ")}</div>` : ""}
 ${r.items.map((i) => itemCard(r, i)).join("\n")}

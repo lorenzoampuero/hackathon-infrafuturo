@@ -8,7 +8,7 @@
     "vigia": "dist/vigia.mjs"
   },
   "scripts": {
-    "build": "esbuild lib/vigia/guardia/hook.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/vigia-guardia.mjs --log-level=warning && esbuild lib/vigia/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/vigia.mjs --log-level=warning",
+    "build": "esbuild lib/vigia/guardia/hook.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/vigia-guardia.mjs --log-level=warning && esbuild lib/vigia/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/vigia.mjs --log-level=warning --banner:js=\"#!/usr/bin/env node\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "corpus": "node scripts/build-corpus.mjs",

@@ -14,6 +14,7 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync, mkdirSync } fr
 import { ciResult } from "./ci";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { homedir } from "node:os";
 import { install, uninstall } from "./guardia/install";
 import { readEvidence, type EvidenceRecord } from "./guardia/evidence";
 import { LAWS, type LawId } from "./laws";
@@ -36,7 +37,7 @@ const argv = process.argv.slice(2);
 const cmd = argv[0];
 const flag = (name: string) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
 const has = (name: string) => argv.includes(name);
-const positional = argv.slice(1).filter((a, i, all) => !a.startsWith("--") && !(i > 0 && all[i - 1].startsWith("--") && !["--pyme"].includes(all[i - 1])));
+const positional = argv.slice(1).filter((a, i, all) => !a.startsWith("--") && !(i > 0 && all[i - 1].startsWith("--") && !["--pyme", "--global", "--ci"].includes(all[i - 1])));
 const work = process.cwd();
 
 function lastReport(): PatrolReport {
@@ -49,6 +50,13 @@ async function main() {
   switch (cmd) {
     case "install": {
       const dir = resolve(positional[0] ?? work);
+      // En la carpeta de usuario, .claude/settings.json es la config global de Claude Code:
+      // instalaría Guardia en todos los proyectos. Se pide la carpeta del proyecto.
+      if (dir === resolve(homedir()) && !has("--global")) {
+        console.log("Estás en tu carpeta de usuario: aquí Guardia quedaría activa en TODOS tus proyectos.\nEntra a la carpeta del proyecto y corre `vigia install`, o usa `vigia install <carpeta>`.\n(Si de verdad la quieres en todos: `vigia install --global`.)");
+        process.exitCode = 1;
+        break;
+      }
       const script = join(here, "vigia-guardia.mjs");
       if (!existsSync(script)) throw new Error(`No encuentro ${script}. Corre "npm run build" primero.`);
       console.log(`Guardia instalada en ${install(dir, script)}`);

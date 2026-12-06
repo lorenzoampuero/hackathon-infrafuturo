@@ -1,0 +1,500 @@
+{
+  "repo": "lorenzoampuero/vigia-demo-clinica-andes",
+  "commit": "3a8989be97df0013e3349e8a9f1821bc81d893b7",
+  "ranAt": "2026-12-06T02:57:11.211Z",
+  "company": {
+    "name": "Clínica Andes SpA (demo)",
+    "sme": false
+  },
+  "engine": {
+    "store": "local-bm25",
+    "providers": []
+  },
+  "items": [
+    {
+      "finding": {
+        "id": "7210f3ce88ce",
+        "kind": "pii_in_code_or_logs",
+        "title": "Log que imprime datos personales en src/agenda.ts:12",
+        "source": "github",
+        "location": "lorenzoampuero/vigia-demo-clinica-andes:src/agenda.ts:12",
+        "evidence": "logger.info(`agendando paciente ${paciente.rut} con diagnóstico ${diagnostico} para ${fecha.toISOString()}`);",
+        "identifiers": {},
+        "jurisdictions": [
+          "CL"
+        ],
+        "sensitive": true,
+        "detectedAt": "2026-12-06T02:57:11.160Z"
+      },
+      "exposures": [
+        {
+          "law": "cl-21719",
+          "lawName": "Ley 21.719 (Chile)",
+          "infringed": "cl-21719:14-quinquies",
+          "qualification": "34 quáter d) (gravísima)",
+          "sanction": "cl-21719:35",
+          "tier": "gravisima",
+          "currency": "CLP",
+          "maxAmount": 1456040000,
+          "basis": "20.000 UTM × $72.802 (art. 35)",
+          "status": "exposicion_futura",
+          "enforceableFrom": "2027-10-15",
+          "lawyerQuestion": "¿La exposición de datos de salud vulnera el deber de confidencialidad sobre datos sensibles (34 quáter d) o solo el deber de seguridad (34 ter j)?"
+        }
+      ],
+      "legal": {
+        "citations": [
+          {
+            "articleId": "cl-21719:14-quinquies",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 14 quinquies",
+            "quote": "El responsable de datos debe adoptar las medidas necesarias para resguardar el cumplimiento del principio de seguridad establecido en esta ley, considerando el estado actual de la técnica y los costos de aplicación, junto con la naturaleza, alcance, contexto y fines del tratamiento, así como la probabilidad de los riesgos y la gravedad de sus efectos en relación con el tipo de datos tratados.",
+            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          },
+          {
+            "articleId": "cl-21719:35",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 35",
+            "quote": "c) Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.",
+            "reason": "Fija la multa del tramo que aplica (gravisima).",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          }
+        ],
+        "provider": "local",
+        "store": "local-bm25",
+        "rejected": 0
+      }
+    },
+    {
+      "finding": {
+        "id": "576b65c5ccfa",
+        "kind": "pii_in_code_or_logs",
+        "title": "4 identificador(es) personal(es) real(es) en test/fixtures/pacientes_prueba.csv junto a datos de salud",
+        "source": "github",
+        "location": "lorenzoampuero/vigia-demo-clinica-andes:test/fixtures/pacientes_prueba.csv:2",
+        "evidence": "[RUT·CL],CL,Paciente Ficticio Uno,diabetes tipo 2,presencial",
+        "identifiers": {
+          "rut_cl": 3,
+          "cpf_br": 1
+        },
+        "jurisdictions": [
+          "CL",
+          "BR"
+        ],
+        "sensitive": true,
+        "detectedAt": "2026-12-06T02:57:11.160Z"
+      },
+      "exposures": [
+        {
+          "law": "cl-21719",
+          "lawName": "Ley 21.719 (Chile)",
+          "infringed": "cl-21719:14-quinquies",
+          "qualification": "34 quáter d) (gravísima)",
+          "sanction": "cl-21719:35",
+          "tier": "gravisima",
+          "currency": "CLP",
+          "maxAmount": 1456040000,
+          "basis": "20.000 UTM × $72.802 (art. 35)",
+          "status": "exposicion_futura",
+          "enforceableFrom": "2027-10-15",
+          "lawyerQuestion": "¿La exposición de datos de salud vulnera el deber de confidencialidad sobre datos sensibles (34 quáter d) o solo el deber de seguridad (34 ter j)?"
+        },
+        {
+          "law": "br-lgpd",
+          "lawName": "LGPD (Brasil)",
+          "infringed": "br-lgpd:46",
+          "qualification": "art. 46 (segurança)",
+          "sanction": "br-lgpd:52",
+          "tier": "52.II",
+          "currency": "BRL",
+          "maxAmount": 50000000,
+          "basis": "tope de R$ 50 M por infracción (art. 52 II); falta la facturación en Brasil para afinar",
+          "status": "vigente",
+          "enforceableFrom": "2021-08-01",
+          "lawyerQuestion": "¿Aplica la LGPD a este tratamiento (art. 3: datos tratados en Brasil u oferta a personas en Brasil) y corresponde comunicar el incidente a la ANPD y a los titulares (art. 48)?"
+        }
+      ],
+      "legal": {
+        "citations": [
+          {
+            "articleId": "cl-21719:14-quinquies",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 14 quinquies",
+            "quote": "El responsable de datos debe adoptar las medidas necesarias para resguardar el cumplimiento del principio de seguridad establecido en esta ley, considerando el estado actual de la técnica y los costos de aplicación, junto con la naturaleza, alcance, contexto y fines del tratamiento, así como la probabilidad de los riesgos y la gravedad de sus efectos en relación con el tipo de datos tratados.",
+            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          },
+          {
+            "articleId": "cl-21719:35",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 35",
+            "quote": "c) Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.",
+            "reason": "Fija la multa del tramo que aplica (gravisima).",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          },
+          {
+            "articleId": "br-lgpd:46",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 46",
+            "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
+            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified"
+          },
+          {
+            "articleId": "br-lgpd:52",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 52",
+            "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
+            "reason": "Fija la multa del tramo que aplica (52.II).",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified"
+          }
+        ],
+        "provider": "local",
+        "store": "local-bm25",
+        "rejected": 0
+      }
+    },
+    {
+      "finding": {
+        "id": "a7a7b15367a6",
+        "kind": "secret_in_repo",
+        "title": "Credencial escrita en .mcp.json:5",
+        "source": "github",
+        "location": "lorenzoampuero/vigia-demo-clinica-andes:.mcp.json:5",
+        "evidence": "\"args\": [\"-y\", \"@modelcontextprotocol/server-postgres\", \"postgresql://agenda:****@db.clinica-andes.example:5432/produccion\"]",
+        "identifiers": {},
+        "jurisdictions": [
+          "CL",
+          "BR"
+        ],
+        "sensitive": false,
+        "detectedAt": "2026-12-06T02:57:11.160Z"
+      },
+      "exposures": [
+        {
+          "law": "cl-21719",
+          "lawName": "Ley 21.719 (Chile)",
+          "infringed": "cl-21719:14-quinquies",
+          "qualification": "riesgo de 34 ter j) (grave)",
+          "sanction": "cl-21719:35",
+          "tier": "grave",
+          "currency": "CLP",
+          "maxAmount": 728020000,
+          "basis": "10.000 UTM × $72.802 (art. 35)",
+          "status": "exposicion_futura",
+          "enforceableFrom": "2027-10-15",
+          "lawyerQuestion": "¿Esta configuración basta para acreditar que faltaron medidas de seguridad (art. 14 quinquies), aunque todavía no haya un incidente?"
+        },
+        {
+          "law": "br-lgpd",
+          "lawName": "LGPD (Brasil)",
+          "infringed": "br-lgpd:46",
+          "qualification": "art. 46 (segurança)",
+          "sanction": "br-lgpd:52",
+          "tier": "52.II",
+          "currency": "BRL",
+          "maxAmount": 50000000,
+          "basis": "tope de R$ 50 M por infracción (art. 52 II); falta la facturación en Brasil para afinar",
+          "status": "vigente",
+          "enforceableFrom": "2021-08-01",
+          "lawyerQuestion": "¿Aplica la LGPD a este tratamiento (art. 3: datos tratados en Brasil u oferta a personas en Brasil) y corresponde comunicar el incidente a la ANPD y a los titulares (art. 48)?"
+        }
+      ],
+      "legal": {
+        "citations": [
+          {
+            "articleId": "cl-21719:14-quinquies",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 14 quinquies",
+            "quote": "Las medidas aplicadas por el responsable deben asegurar la confidencialidad, integridad, disponibilidad y resiliencia de los sistemas de tratamiento de datos.",
+            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          },
+          {
+            "articleId": "cl-21719:35",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 35",
+            "quote": "b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.",
+            "reason": "Fija la multa del tramo que aplica (grave).",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          },
+          {
+            "articleId": "br-lgpd:46",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 46",
+            "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
+            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified"
+          },
+          {
+            "articleId": "br-lgpd:52",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 52",
+            "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
+            "reason": "Fija la multa del tramo que aplica (52.II).",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified"
+          }
+        ],
+        "provider": "local",
+        "store": "local-bm25",
+        "rejected": 0
+      }
+    },
+    {
+      "finding": {
+        "id": "d0950f8d0100",
+        "kind": "agent_excessive_access",
+        "title": "Agente anthropic.claude_code: permissions bypassed (high)",
+        "source": "github",
+        "location": "lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json",
+        "evidence": "bypassPermissions",
+        "identifiers": {},
+        "jurisdictions": [
+          "CL",
+          "BR"
+        ],
+        "sensitive": false,
+        "detectedAt": "2026-12-06T02:57:11.160Z",
+        "severity": "high"
+      },
+      "exposures": [
+        {
+          "law": "cl-21719",
+          "lawName": "Ley 21.719 (Chile)",
+          "infringed": "cl-21719:14-quinquies",
+          "qualification": "riesgo de 34 ter j) (grave)",
+          "sanction": "cl-21719:35",
+          "tier": "grave",
+          "currency": "CLP",
+          "maxAmount": 728020000,
+          "basis": "10.000 UTM × $72.802 (art. 35)",
+          "status": "exposicion_futura",
+          "enforceableFrom": "2027-10-15",
+          "lawyerQuestion": "¿Esta configuración basta para acreditar que faltaron medidas de seguridad (art. 14 quinquies), aunque todavía no haya un incidente?"
+        },
+        {
+          "law": "br-lgpd",
+          "lawName": "LGPD (Brasil)",
+          "infringed": "br-lgpd:46",
+          "qualification": "art. 46 (segurança)",
+          "sanction": "br-lgpd:52",
+          "tier": "52.II",
+          "currency": "BRL",
+          "maxAmount": 50000000,
+          "basis": "tope de R$ 50 M por infracción (art. 52 II); falta la facturación en Brasil para afinar",
+          "status": "vigente",
+          "enforceableFrom": "2021-08-01",
+          "lawyerQuestion": "¿Aplica la LGPD a este tratamiento (art. 3: datos tratados en Brasil u oferta a personas en Brasil) y corresponde comunicar el incidente a la ANPD y a los titulares (art. 48)?"
+        }
+      ],
+      "legal": {
+        "citations": [
+          {
+            "articleId": "cl-21719:14-quinquies",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 14 quinquies",
+            "quote": "Ante la ocurrencia de un incidente de seguridad, y en caso de controversia judicial o administrativa, corresponderá al responsable acreditar la existencia y el funcionamiento de las medidas de seguridad adoptadas en base a los niveles de riesgo y a la tecnología disponible.",
+            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          },
+          {
+            "articleId": "cl-21719:35",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 35",
+            "quote": "b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.",
+            "reason": "Fija la multa del tramo que aplica (grave).",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          },
+          {
+            "articleId": "br-lgpd:46",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 46",
+            "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
+            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified"
+          },
+          {
+            "articleId": "br-lgpd:52",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 52",
+            "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
+            "reason": "Fija la multa del tramo que aplica (52.II).",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified"
+          }
+        ],
+        "provider": "local",
+        "store": "local-bm25",
+        "rejected": 0
+      }
+    },
+    {
+      "finding": {
+        "id": "c73be306c601",
+        "kind": "agent_excessive_access",
+        "title": "Agente anthropic.claude_code: unrestricted shell (high)",
+        "source": "github",
+        "location": "lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json",
+        "evidence": "Bash(*)",
+        "identifiers": {},
+        "jurisdictions": [
+          "CL",
+          "BR"
+        ],
+        "sensitive": false,
+        "detectedAt": "2026-12-06T02:57:11.160Z",
+        "severity": "high"
+      },
+      "exposures": [
+        {
+          "law": "cl-21719",
+          "lawName": "Ley 21.719 (Chile)",
+          "infringed": "cl-21719:14-quinquies",
+          "qualification": "riesgo de 34 ter j) (grave)",
+          "sanction": "cl-21719:35",
+          "tier": "grave",
+          "currency": "CLP",
+          "maxAmount": 728020000,
+          "basis": "10.000 UTM × $72.802 (art. 35)",
+          "status": "exposicion_futura",
+          "enforceableFrom": "2027-10-15",
+          "lawyerQuestion": "¿Esta configuración basta para acreditar que faltaron medidas de seguridad (art. 14 quinquies), aunque todavía no haya un incidente?"
+        },
+        {
+          "law": "br-lgpd",
+          "lawName": "LGPD (Brasil)",
+          "infringed": "br-lgpd:46",
+          "qualification": "art. 46 (segurança)",
+          "sanction": "br-lgpd:52",
+          "tier": "52.II",
+          "currency": "BRL",
+          "maxAmount": 50000000,
+          "basis": "tope de R$ 50 M por infracción (art. 52 II); falta la facturación en Brasil para afinar",
+          "status": "vigente",
+          "enforceableFrom": "2021-08-01",
+          "lawyerQuestion": "¿Aplica la LGPD a este tratamiento (art. 3: datos tratados en Brasil u oferta a personas en Brasil) y corresponde comunicar el incidente a la ANPD y a los titulares (art. 48)?"
+        }
+      ],
+      "legal": {
+        "citations": [
+          {
+            "articleId": "cl-21719:14-quinquies",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 14 quinquies",
+            "quote": "Ante la ocurrencia de un incidente de seguridad, y en caso de controversia judicial o administrativa, corresponderá al responsable acreditar la existencia y el funcionamiento de las medidas de seguridad adoptadas en base a los niveles de riesgo y a la tecnología disponible.",
+            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          },
+          {
+            "articleId": "cl-21719:35",
+            "law": "cl-21719",
+            "label": "Ley 21.719 (Chile), art. 35",
+            "quote": "b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.",
+            "reason": "Fija la multa del tramo que aplica (grave).",
+            "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272",
+            "status": "verified"
+          },
+          {
+            "articleId": "br-lgpd:46",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 46",
+            "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
+            "reason": "Artículo que se habría infringido, según la regla de Vigía para este tipo de hallazgo.",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified"
+          },
+          {
+            "articleId": "br-lgpd:52",
+            "law": "br-lgpd",
+            "label": "LGPD (Brasil), art. 52",
+            "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
+            "reason": "Fija la multa del tramo que aplica (52.II).",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "status": "verified"
+          }
+        ],
+        "provider": "local",
+        "store": "local-bm25",
+        "rejected": 0
+      }
+    },
+    {
+      "finding": {
+        "id": "42a3c61ae68d",
+        "kind": "agent_excessive_access",
+        "title": "Agente anthropic.claude_code: all project mcp enabled (medium)",
+        "source": "github",
+        "location": "lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json",
+        "evidence": "enableAllProjectMcpServers",
+        "identifiers": {},
+        "jurisdictions": [
+          "CL",
+          "BR"
+        ],
+        "sensitive": false,
+        "detectedAt": "2026-12-06T02:57:11.160Z",
+        "severity": "medium"
+      },
+      "exposures": [],
+      "legal": {
+        "citations": [],
+        "provider": "local",
+        "store": "local-bm25",
+        "rejected": 0
+      }
+    },
+    {
+      "finding": {
+        "id": "cd1eaca0d7d6",
+        "kind": "agent_excessive_access",
+        "title": "Agente anthropic.claude_code: unpinned mcp package (low)",
+        "source": "github",
+        "location": "lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json",
+        "evidence": "base-pacientes: @modelcontextprotocol/server-postgres",
+        "identifiers": {},
+        "jurisdictions": [
+          "CL",
+          "BR"
+        ],
+        "sensitive": false,
+        "detectedAt": "2026-12-06T02:57:11.160Z",
+        "severity": "low"
+      },
+      "exposures": [],
+      "legal": {
+        "citations": [],
+        "provider": "local",
+        "store": "local-bm25",
+        "rejected": 0
+      }
+    }
+  ],
+  "diff": {
+    "added": [],
+    "kept": [
+      "a7a7b15367a6",
+      "7210f3ce88ce",
+      "576b65c5ccfa",
+      "d0950f8d0100",
+      "c73be306c601",
+      "42a3c61ae68d",
+      "cd1eaca0d7d6"
+    ],
+    "resolved": []
+  }
+}

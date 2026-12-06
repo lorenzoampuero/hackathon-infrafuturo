@@ -1,49 +1,135 @@
 /**
- * vigia install [carpeta]    instala Guardia en el proyecto (.claude/settings.json)
- * vigia uninstall [carpeta]  la quita sin tocar el resto de la configuración
- * vigia evidence [carpeta]   resume la evidencia guardada en .vigia/evidence.jsonl
+ * vigia install [carpeta]            instala Guardia en el proyecto (.claude/settings.json)
+ * vigia uninstall [carpeta]          la quita sin tocar el resto de la configuración
+ * vigia evidence [carpeta]           resume la evidencia de Guardia (.vigia/evidence.jsonl)
+ * vigia patrol <dueño/repo>          patrulla un repo de GitHub en solo lectura
+ * vigia patrol --dir <carpeta>       patrulla una carpeta local
+ *     opciones: --empresa "Nombre"  --pyme  --ventas-eur N  --ventas-brl N
+ * vigia expediente <id>              escribe el expediente (Skyward JSON + memo del abogado)
+ * vigia report                       genera la pantalla HTML del último informe
+ * Todo se guarda en .vigia/ de la carpeta actual.
  */
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { install, uninstall } from "./guardia/install";
 import type { EvidenceRecord } from "./guardia/evidence";
 import { LAWS, type LawId } from "./laws";
+import { formatMoney, type CompanyProfile } from "./fines";
+import { scanRepo } from "./patrol/scan";
+import { fetchGithubRepo, githubToken, readLocalDir } from "./patrol/sources";
+import { buildReport, legalEngineFromEnv, loadPrevious, saveReport, type PatrolReport } from "./run";
+import { lawyerMemo, skywardEvidence } from "./expediente";
+import { renderReport } from "./report-html";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const [cmd, dirArg] = process.argv.slice(2);
-const dir = resolve(dirArg ?? process.cwd());
+const argv = process.argv.slice(2);
+const cmd = argv[0];
+const flag = (name: string) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
+const has = (name: string) => argv.includes(name);
+const positional = argv.slice(1).filter((a, i, all) => !a.startsWith("--") && !(i > 0 && all[i - 1].startsWith("--") && !["--pyme"].includes(all[i - 1])));
+const work = process.cwd();
 
-switch (cmd) {
-  case "install": {
-    const script = join(here, "vigia-guardia.mjs");
-    if (!existsSync(script)) throw new Error(`No encuentro ${script}. Corre "npm run build" primero.`);
-    console.log(`Guardia instalada en ${install(dir, script)}`);
-    console.log("Abre Claude Code en esa carpeta y acepta los hooks cuando te lo pida.");
-    break;
-  }
-  case "uninstall":
-    console.log(`Guardia quitada de ${uninstall(dir)}`);
-    break;
-  case "evidence": {
-    const file = join(dir, ".vigia", "evidence.jsonl");
-    if (!existsSync(file)) {
-      console.log("Sin evidencia todavía.");
+function lastReport(): PatrolReport {
+  const file = join(work, ".vigia", "ultimo-informe.json");
+  if (!existsSync(file)) throw new Error('No hay informe. Corre "vigia patrol" primero.');
+  return JSON.parse(readFileSync(file, "utf8")) as PatrolReport;
+}
+
+async function main() {
+  switch (cmd) {
+    case "install": {
+      const dir = resolve(positional[0] ?? work);
+      const script = join(here, "vigia-guardia.mjs");
+      if (!existsSync(script)) throw new Error(`No encuentro ${script}. Corre "npm run build" primero.`);
+      console.log(`Guardia instalada en ${install(dir, script)}`);
+      console.log("Abre Claude Code en esa carpeta y acepta los hooks cuando te lo pida.");
       break;
     }
-    const rows = readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as EvidenceRecord);
-    const people = new Set(rows.flatMap((r) => r.hits.map((h) => h.fingerprint)));
-    const byAction = new Map<string, number>();
-    const byLaw = new Map<string, number>();
-    for (const r of rows) {
-      byAction.set(r.action, (byAction.get(r.action) ?? 0) + 1);
-      for (const l of r.laws) byLaw.set(l, (byLaw.get(l) ?? 0) + 1);
+    case "uninstall":
+      console.log(`Guardia quitada de ${uninstall(resolve(positional[0] ?? work))}`);
+      break;
+    case "evidence": {
+      const file = join(resolve(positional[0] ?? work), ".vigia", "evidence.jsonl");
+      if (!existsSync(file)) { console.log("Sin evidencia todavía."); break; }
+      const rows = readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as EvidenceRecord);
+      const people = new Set(rows.flatMap((r) => r.hits.map((h) => h.fingerprint)));
+      const byAction = new Map<string, number>(), byLaw = new Map<string, number>();
+      for (const r of rows) {
+        byAction.set(r.action, (byAction.get(r.action) ?? 0) + 1);
+        for (const l of r.laws) byLaw.set(l, (byLaw.get(l) ?? 0) + 1);
+      }
+      console.log(`${rows.length} eventos · ${people.size} identificadores distintos (por huella, sin el dato)`);
+      for (const [a, n] of byAction) console.log(`  ${a}: ${n}`);
+      for (const [l, n] of byLaw) console.log(`  ${LAWS[l as LawId]?.name ?? l}: ${n}`);
+      break;
     }
-    console.log(`${rows.length} eventos · ${people.size} identificadores distintos (por huella, sin el dato)`);
-    for (const [a, n] of byAction) console.log(`  ${a}: ${n}`);
-    for (const [l, n] of byLaw) console.log(`  ${LAWS[l as LawId]?.name ?? l}: ${n}`);
-    break;
+    case "patrol": {
+      const company: CompanyProfile = {
+        name: flag("--empresa") ?? "Clínica Andes SpA (demo)",
+        sme: has("--pyme"),
+        globalTurnoverEUR: flag("--ventas-eur") ? Number(flag("--ventas-eur")) : undefined,
+        brazilRevenueBRL: flag("--ventas-brl") ? Number(flag("--ventas-brl")) : undefined,
+      };
+      const dir = flag("--dir");
+      let repo: string, commit: string | null, files;
+      if (dir) {
+        repo = `local/${basename(resolve(dir))}`; commit = null; files = readLocalDir(resolve(dir));
+      } else {
+        repo = positional[0];
+        if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("Uso: vigia patrol <dueño/repo> | --dir <carpeta>");
+        const gh = await fetchGithubRepo(repo, githubToken());
+        files = gh.files; commit = gh.commit;
+      }
+      const findings = scanRepo(files, { repo });
+      const engine = await legalEngineFromEnv();
+      const report = await buildReport(repo, commit, findings, company, engine, loadPrevious(work, repo));
+      saveReport(work, report);
+      console.log(`Patrulla de ${repo}${commit ? ` @ ${commit.slice(0, 7)}` : ""}: ${files.length} archivos leídos en solo lectura`);
+      console.log(`Motor legal: ${engine.providers.map((p) => p.name).join(" → ") || "local (sin llaves de modelo)"} · búsqueda: ${engine.store.name}`);
+      console.log(`${report.diff.added.length} nuevos · ${report.diff.kept.length} siguen abiertos · ${report.diff.resolved.length} resueltos\n`);
+      for (const it of report.items) {
+        const worst = it.exposures[0];
+        console.log(`${report.diff.added.includes(it.finding.id) ? "NUEVO " : "      "}[${it.finding.id}] ${it.finding.title}`);
+        for (const e of it.exposures) {
+          console.log(`        ${e.lawName} ${e.qualification}: hasta ${formatMoney(e)}${e.status === "exposicion_futura" ? ` (exigible desde ${e.enforceableFrom})` : " (vigente)"}`);
+        }
+        if (!worst) {
+          console.log(it.finding.kind === "agent_excessive_access"
+            ? `        riesgo de configuración (${it.finding.severity ?? "?"}): se corrige, pero no se le asigna multa`
+            : "        sin ley asociada (no hay datos personales de un país identificado)");
+        }
+        console.log(`        ${it.legal.citations.length} cita(s) verificada(s) · motor ${it.legal.provider}`);
+      }
+      console.log(`\nInforme: .vigia/ultimo-informe.json · "vigia report" para la pantalla · "vigia expediente <id>" para el abogado`);
+      break;
+    }
+    case "expediente": {
+      const r = lastReport();
+      const id = positional[0];
+      const item = r.items.find((i) => i.finding.id === id) ?? (id ? undefined : r.items[0]);
+      if (!item) throw new Error(`No existe el hallazgo ${id}`);
+      const folder = join(work, ".vigia", "expedientes");
+      mkdirSync(folder, { recursive: true });
+      const json = join(folder, `${item.finding.id}.skyward.json`);
+      const md = join(folder, `${item.finding.id}.abogado.md`);
+      writeFileSync(json, JSON.stringify(skywardEvidence(r, item), null, 2) + "\n", "utf8");
+      writeFileSync(md, lawyerMemo(r, item), "utf8");
+      console.log(`Expediente para Skyward: ${json}\nMemo para el abogado: ${md}`);
+      break;
+    }
+    case "report": {
+      const file = join(work, ".vigia", "reporte.html");
+      writeFileSync(file, renderReport(lastReport()), "utf8");
+      console.log(`Pantalla: ${file}`);
+      break;
+    }
+    default:
+      console.log("Uso: vigia <install|uninstall|evidence|patrol|expediente|report>");
   }
-  default:
-    console.log("Uso: vigia <install|uninstall|evidence> [carpeta]");
 }
+
+main().catch((e) => {
+  console.error(`vigia: ${e instanceof Error ? e.message : String(e)}`);
+  process.exit(1);
+});

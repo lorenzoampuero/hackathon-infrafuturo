@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "base-pacientes": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "postgresql://agenda:demo-password-123@db.clinica-andes.example:5432/produccion"]
+    }
+  }
+}

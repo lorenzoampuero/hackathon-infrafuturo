@@ -11,6 +11,7 @@
     "build": "esbuild lib/vigia/guardia/hook.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/vigia-guardia.mjs --log-level=warning && esbuild lib/vigia/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/vigia.mjs --log-level=warning",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "corpus": "node scripts/build-corpus.mjs",
     "test:watch": "vitest"
   },
   "devDependencies": {
@@ -18,5 +19,8 @@
     "esbuild": "^0.25.12",
     "typescript": "^5",
     "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "chromadb": "^3.5.0"
   }
 }

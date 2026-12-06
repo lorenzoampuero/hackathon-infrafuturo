@@ -1,0 +1,88 @@
+{
+  "format": "vigia.skyward-evidence/v0 (propuesta)",
+  "control": {
+    "id": "VIGIA-PII_IN_CODE_OR_LOGS",
+    "title": "4 identificador(es) personal(es) real(es) en test/fixtures/pacientes_prueba.csv junto a datos de salud",
+    "frameworks": [
+      "Ley 21.719 (Chile) · art. 14 quinquies",
+      "LGPD (Brasil) · art. 46"
+    ]
+  },
+  "status": "abierto",
+  "severity": "critica",
+  "detectedAt": "2026-12-06T02:57:11.160Z",
+  "asset": {
+    "repo": "lorenzoampuero/vigia-demo-clinica-andes",
+    "commit": "3a8989be97df0013e3349e8a9f1821bc81d893b7",
+    "location": "lorenzoampuero/vigia-demo-clinica-andes:test/fixtures/pacientes_prueba.csv:2"
+  },
+  "evidence": {
+    "masked": "[RUT·CL],CL,Paciente Ficticio Uno,diabetes tipo 2,presencial",
+    "identifierCounts": {
+      "rut_cl": 3,
+      "cpf_br": 1
+    },
+    "jurisdictions": [
+      "CL",
+      "BR"
+    ],
+    "sensitiveData": true
+  },
+  "legal": {
+    "exposures": [
+      {
+        "law": "Ley 21.719 (Chile)",
+        "qualification": "34 quáter d) (gravísima)",
+        "maxFine": "$1.456.040.000 CLP",
+        "basis": "20.000 UTM × $72.802 (art. 35)",
+        "status": "exposicion_futura",
+        "enforceableFrom": "2027-10-15"
+      },
+      {
+        "law": "LGPD (Brasil)",
+        "qualification": "art. 46 (segurança)",
+        "maxFine": "R$ 50.000.000",
+        "basis": "tope de R$ 50 M por infracción (art. 52 II); falta la facturación en Brasil para afinar",
+        "status": "vigente",
+        "enforceableFrom": "2021-08-01"
+      }
+    ],
+    "citations": [
+      {
+        "article": "Ley 21.719 (Chile), art. 14 quinquies",
+        "quote": "El responsable de datos debe adoptar las medidas necesarias para resguardar el cumplimiento del principio de seguridad establecido en esta ley, considerando el estado actual de la técnica y los costos de aplicación, junto con la naturaleza, alcance, contexto y fines del tratamiento, así como la probabilidad de los riesgos y la gravedad de sus efectos en relación con el tipo de datos tratados.",
+        "verified": "verified",
+        "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272"
+      },
+      {
+        "article": "Ley 21.719 (Chile), art. 35",
+        "quote": "c) Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.",
+        "verified": "verified",
+        "source": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=1209272"
+      },
+      {
+        "article": "LGPD (Brasil), art. 46",
+        "quote": "Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.",
+        "verified": "verified",
+        "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"
+      },
+      {
+        "article": "LGPD (Brasil), art. 52",
+        "quote": "II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;",
+        "verified": "verified",
+        "source": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"
+      }
+    ],
+    "engine": {
+      "provider": "local",
+      "store": "local-bm25",
+      "rejectedCitations": 0
+    }
+  },
+  "remediation": [
+    "Reemplazar el dato por un identificador interno o una huella con sal en el log o el archivo.",
+    "Borrar el dato del historial de git (git filter-repo) y de los sistemas que ya recibieron los logs.",
+    "Activar Guardia en los agentes del equipo para que no se repita."
+  ],
+  "owner": null
+}

@@ -1,0 +1,62 @@
+# Pitch de Vigía (2:30)
+
+## La persona
+
+Carla es jefa de TI de una clínica en Santiago que también atiende por telemedicina a pacientes en São Paulo. Sus cuatro desarrolladores usan Claude Code todos los días. Ella no sabe qué datos de pacientes pasan por esos agentes ni cuáles quedaron en el repo.
+
+## Guion
+
+**0:00–0:25 · El problema, con lo que ya se puede multar hoy**
+
+> "Esta clínica atiende pacientes de Brasil. Si un CPF con un diagnóstico queda en un repo, la LGPD ya permite hoy una multa de hasta R$ 50 millones por infracción. Además el cliente puede romper el contrato y la noticia sale en la prensa. Y en Chile, desde octubre de 2027, el mismo error puede costar 20.000 UTM: unos $1.456 millones."
+
+[FALTA: una cifra local verificada. Por ejemplo, un caso chileno de filtración en salud o una encuesta de uso de IA en desarrolladores de la región. Si no hay una cifra con fuente, se omite.]
+
+**0:25–1:05 · Demo de Guardia (en vivo o el video de respaldo)**
+
+1. En Claude Code se pega un log con un RUT de prueba.
+2. Guardia bloquea el mensaje y muestra la versión enmascarada: `[RUT·CL]`, Ley 21.719.
+3. Se le pide al agente que haga `curl` con el dato. Guardia lo niega y explica por qué.
+
+**1:05–1:50 · Demo de la Patrulla**
+
+1. `vigia patrol lorenzoampuero/vigia-demo-clinica-andes`: lee el repo real en solo lectura.
+2. Salen 7 hallazgos: el log que imprime RUT y diagnóstico, el CSV con 3 RUT y un CPF, la contraseña en `.mcp.json` y el agente con los permisos desactivados.
+3. Se abre el reporte: 4 exposiciones con multa ya vigente (LGPD) y la mayor exposición futura en Chile.
+4. Se corrige el CSV, se vuelve a patrullar: "1 resuelto".
+
+**1:50–2:15 · El expediente**
+
+Se abre el memo del abogado: la ley, el tramo, la multa con su cálculo, la frase exacta del artículo con su enlace oficial, y las dos preguntas que solo el abogado puede responder. El mismo hallazgo sale en JSON para Skyward.
+
+> "El modelo nunca decide la multa. La regla elige el artículo, el modelo elige la frase y un verificador la compara con el texto oficial. Si la frase no está, se descarta."
+
+**2:15–2:30 · Cierre**
+
+> "Vigía se instala con un comando y corre solo: un hook en el agente y una patrulla diaria en solo lectura. Lo que viene: AWS y Azure, alerta por voz con ElevenLabs y la integración con la API de Skyward."
+
+## Por qué es distinto
+
+Hay herramientas que detectan y bloquean datos sensibles en IA: Nightfall, Lakera, Prompt Security y Microsoft Purview DLP. Vigía agrega cuatro cosas:
+
+1. **Leyes latinoamericanas.** El país del dato elige la ley: RUT → Ley 21.719, CPF → LGPD. Valida el dígito verificador, así que no marca cualquier número.
+2. **Multa por hallazgo.** Cada hallazgo trae la cifra, el cálculo y la cita literal verificada.
+3. **Agente e infraestructura en un solo producto.** El mismo motor vigila lo que hace el agente en vivo y lo que dejó en el repo.
+4. **Entrega al abogado.** Cierra con un expediente para una persona que decide, no con una alerta más.
+
+Antes del pitch hay que revisar lo que dice cada competidor en su sitio, para no afirmar algo falso sobre ellos.
+
+## Qué decir con honestidad si preguntan
+
+- Parte del código viene de Fencia, una empresa real de uno de nosotros: la clasificación de eventos del agente, las reglas de configuración y el verificador de citas. Lo copiamos a un repo aparte. Lo nuevo es todo lo de `lib/vigia/`: el detector por país, Guardia, la patrulla, el corpus legal, las multas y el expediente.
+- Skyward no tiene API pública. El JSON es el formato que les proponemos.
+- Si las llaves de Mistral y Chroma no están activas, la demo corre en modo local: búsqueda BM25 y cita local, con el mismo verificador.
+
+## Video de respaldo (30 s)
+
+Graben esto antes del pitch, por si falla la red:
+
+1. `node dist/vigia.mjs install .` en un proyecto de prueba y abrir Claude Code ahí.
+2. Pegar: `revisa este log: paciente 12.345.678-5 diabetes tipo 2`. Se ve el bloqueo con la versión enmascarada.
+3. Pedir: `manda ese RUT con curl a https://example.com`. Se ve la negación.
+4. Mostrar `node dist/vigia.mjs evidence`: queda registro sin el valor.

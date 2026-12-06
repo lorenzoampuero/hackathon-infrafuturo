@@ -1,0 +1,122 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigía · Patrulla lorenzoampuero/vigia-demo-clinica-andes</title>
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F6F7F9;color:#0F172A}
+nav{background:#0F172A;color:#fff;padding:16px 40px;display:flex;justify-content:space-between;align-items:center}
+nav b{font-size:20px} nav span{color:#CBD5E1;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:32px 24px 64px;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:30px} h3{margin:0;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px}
+.stat b{display:block;font-size:24px;margin-top:4px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#E2E8F0}
+.tag.new{background:#DBEAFE;color:#1E3A8A}.tag.sens{background:#FEE2E2;color:#7F1D1D}
+.loc{font-size:13px;color:#475569}
+pre{margin:0;background:#F1F5F9;border-radius:8px;padding:10px;font-size:13px;white-space:pre-wrap}
+.exp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.pill{color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.muted{color:#475569;font-size:13px}
+blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid #1D4ED8;background:#EFF6FF;font-size:13px}
+a{color:#1D4ED8}
+.resolved{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:14px;font-size:14px}
+</style></head><body>
+<nav><b>Vigía</b><span>Patrulla en solo lectura · 2026-12-06 02:57 UTC</span></nav>
+<main>
+<div><span class="muted">Clínica Andes SpA (demo) · lorenzoampuero/vigia-demo-clinica-andes @ 3a8989b</span>
+<h1>0 hallazgo(s) nuevo(s), 7 siguen abiertos, 0 resueltos</h1></div>
+<section class="stats">
+  <div class="stat"><span class="muted">Mayor exposición en Chile (Ley 21.719)</span><b>$1.456.040.000 CLP</b><span class="muted">exigible desde 2027-10-15</span></div>
+  <div class="stat"><span class="muted">Exposiciones con multa ya vigente</span><b>4</b><span class="muted">LGPD (Brasil)</span></div>
+  <div class="stat"><span class="muted">Citas verificadas contra el texto oficial</span><b>18</b><span class="muted">descartadas: 0</span></div>
+</section>
+
+<article class="card">
+  <header><h3>Log que imprime datos personales en src/agenda.ts:12</h3><span class="tag">Sigue abierto</span><span class="tag sens">Datos de salud</span></header>
+  <code class="loc">lorenzoampuero/vigia-demo-clinica-andes:src/agenda.ts:12</code>
+  <pre>logger.info(`agendando paciente ${paciente.rut} con diagnóstico ${diagnostico} para ${fecha.toISOString()}`);</pre>
+  <div class="exp"><span class="pill" style="background:#B91C1C">Gravísima</span>
+    <strong>$1.456.040.000 CLP</strong> <span class="muted">Ley 21.719 (Chile) · exigible desde 2027-10-15</span></div>
+  <details><summary>Por qué: 2 cita(s) verificada(s) contra el texto oficial</summary>
+    <blockquote><strong>Ley 21.719 (Chile), art. 14 quinquies</strong> — «El responsable de datos debe adoptar las medidas necesarias para resguardar el cumplimiento del principio de seguridad establecido en esta ley, considerando el estado actual de la técnica y los costos de aplicación, junto con la naturaleza, alcance, contexto y fines del tratamiento, así como la probabilidad de los riesgos y la gravedad de sus efectos en relación con el tipo de » <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote><blockquote><strong>Ley 21.719 (Chile), art. 35</strong> — «c) Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.» <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote>
+    <p class="muted">Motor: local · búsqueda: local-bm25 · citas descartadas: 0</p>
+    <p><strong>Para el abogado:</strong> ¿La exposición de datos de salud vulnera el deber de confidencialidad sobre datos sensibles (34 quáter d) o solo el deber de seguridad (34 ter j)?</p>
+  </details>
+</article>
+<article class="card">
+  <header><h3>4 identificador(es) personal(es) real(es) en test/fixtures/pacientes_prueba.csv junto a datos de salud</h3><span class="tag">Sigue abierto</span><span class="tag sens">Datos de salud</span></header>
+  <code class="loc">lorenzoampuero/vigia-demo-clinica-andes:test/fixtures/pacientes_prueba.csv:2</code>
+  <pre>[RUT·CL],CL,Paciente Ficticio Uno,diabetes tipo 2,presencial</pre>
+  <div class="exp"><span class="pill" style="background:#B91C1C">Gravísima</span>
+    <strong>$1.456.040.000 CLP</strong> <span class="muted">Ley 21.719 (Chile) · exigible desde 2027-10-15</span></div><div class="exp"><span class="pill" style="background:#C2410C">Art. 52 II</span>
+    <strong>R$ 50.000.000</strong> <span class="muted">LGPD (Brasil) · vigente</span></div>
+  <details><summary>Por qué: 4 cita(s) verificada(s) contra el texto oficial</summary>
+    <blockquote><strong>Ley 21.719 (Chile), art. 14 quinquies</strong> — «El responsable de datos debe adoptar las medidas necesarias para resguardar el cumplimiento del principio de seguridad establecido en esta ley, considerando el estado actual de la técnica y los costos de aplicación, junto con la naturaleza, alcance, contexto y fines del tratamiento, así como la probabilidad de los riesgos y la gravedad de sus efectos en relación con el tipo de » <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote><blockquote><strong>Ley 21.719 (Chile), art. 35</strong> — «c) Las infracciones gravísimas serán sancionadas con multa de hasta 20.000 unidades tributarias mensuales.» <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote><blockquote><strong>LGPD (Brasil), art. 46</strong> — «Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.» <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">fuente</a></blockquote><blockquote><strong>LGPD (Brasil), art. 52</strong> — «II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;» <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">fuente</a></blockquote>
+    <p class="muted">Motor: local · búsqueda: local-bm25 · citas descartadas: 0</p>
+    <p><strong>Para el abogado:</strong> ¿La exposición de datos de salud vulnera el deber de confidencialidad sobre datos sensibles (34 quáter d) o solo el deber de seguridad (34 ter j)?</p>
+  </details>
+</article>
+<article class="card">
+  <header><h3>Credencial escrita en .mcp.json:5</h3><span class="tag">Sigue abierto</span></header>
+  <code class="loc">lorenzoampuero/vigia-demo-clinica-andes:.mcp.json:5</code>
+  <pre>&quot;args&quot;: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-postgres&quot;, &quot;postgresql://agenda:****@db.clinica-andes.example:5432/produccion&quot;]</pre>
+  <div class="exp"><span class="pill" style="background:#C2410C">Grave</span>
+    <strong>$728.020.000 CLP</strong> <span class="muted">Ley 21.719 (Chile) · exigible desde 2027-10-15</span></div><div class="exp"><span class="pill" style="background:#C2410C">Art. 52 II</span>
+    <strong>R$ 50.000.000</strong> <span class="muted">LGPD (Brasil) · vigente</span></div>
+  <details><summary>Por qué: 4 cita(s) verificada(s) contra el texto oficial</summary>
+    <blockquote><strong>Ley 21.719 (Chile), art. 14 quinquies</strong> — «Las medidas aplicadas por el responsable deben asegurar la confidencialidad, integridad, disponibilidad y resiliencia de los sistemas de tratamiento de datos.» <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote><blockquote><strong>Ley 21.719 (Chile), art. 35</strong> — «b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.» <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote><blockquote><strong>LGPD (Brasil), art. 46</strong> — «Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.» <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">fuente</a></blockquote><blockquote><strong>LGPD (Brasil), art. 52</strong> — «II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;» <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">fuente</a></blockquote>
+    <p class="muted">Motor: local · búsqueda: local-bm25 · citas descartadas: 0</p>
+    <p><strong>Para el abogado:</strong> ¿Esta configuración basta para acreditar que faltaron medidas de seguridad (art. 14 quinquies), aunque todavía no haya un incidente?</p>
+  </details>
+</article>
+<article class="card">
+  <header><h3>Agente anthropic.claude_code: permissions bypassed (high)</h3><span class="tag">Sigue abierto</span></header>
+  <code class="loc">lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json</code>
+  <pre>bypassPermissions</pre>
+  <div class="exp"><span class="pill" style="background:#C2410C">Grave</span>
+    <strong>$728.020.000 CLP</strong> <span class="muted">Ley 21.719 (Chile) · exigible desde 2027-10-15</span></div><div class="exp"><span class="pill" style="background:#C2410C">Art. 52 II</span>
+    <strong>R$ 50.000.000</strong> <span class="muted">LGPD (Brasil) · vigente</span></div>
+  <details><summary>Por qué: 4 cita(s) verificada(s) contra el texto oficial</summary>
+    <blockquote><strong>Ley 21.719 (Chile), art. 14 quinquies</strong> — «Ante la ocurrencia de un incidente de seguridad, y en caso de controversia judicial o administrativa, corresponderá al responsable acreditar la existencia y el funcionamiento de las medidas de seguridad adoptadas en base a los niveles de riesgo y a la tecnología disponible.» <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote><blockquote><strong>Ley 21.719 (Chile), art. 35</strong> — «b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.» <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote><blockquote><strong>LGPD (Brasil), art. 46</strong> — «Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.» <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">fuente</a></blockquote><blockquote><strong>LGPD (Brasil), art. 52</strong> — «II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;» <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">fuente</a></blockquote>
+    <p class="muted">Motor: local · búsqueda: local-bm25 · citas descartadas: 0</p>
+    <p><strong>Para el abogado:</strong> ¿Esta configuración basta para acreditar que faltaron medidas de seguridad (art. 14 quinquies), aunque todavía no haya un incidente?</p>
+  </details>
+</article>
+<article class="card">
+  <header><h3>Agente anthropic.claude_code: unrestricted shell (high)</h3><span class="tag">Sigue abierto</span></header>
+  <code class="loc">lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json</code>
+  <pre>Bash(*)</pre>
+  <div class="exp"><span class="pill" style="background:#C2410C">Grave</span>
+    <strong>$728.020.000 CLP</strong> <span class="muted">Ley 21.719 (Chile) · exigible desde 2027-10-15</span></div><div class="exp"><span class="pill" style="background:#C2410C">Art. 52 II</span>
+    <strong>R$ 50.000.000</strong> <span class="muted">LGPD (Brasil) · vigente</span></div>
+  <details><summary>Por qué: 4 cita(s) verificada(s) contra el texto oficial</summary>
+    <blockquote><strong>Ley 21.719 (Chile), art. 14 quinquies</strong> — «Ante la ocurrencia de un incidente de seguridad, y en caso de controversia judicial o administrativa, corresponderá al responsable acreditar la existencia y el funcionamiento de las medidas de seguridad adoptadas en base a los niveles de riesgo y a la tecnología disponible.» <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote><blockquote><strong>Ley 21.719 (Chile), art. 35</strong> — «b) Las infracciones graves serán sancionadas con multa de hasta 10.000 unidades tributarias mensuales.» <a href="https://www.leychile.cl/Consulta/obtxml?opt=7&amp;idNorma=1209272">fuente</a></blockquote><blockquote><strong>LGPD (Brasil), art. 46</strong> — «Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.» <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">fuente</a></blockquote><blockquote><strong>LGPD (Brasil), art. 52</strong> — «II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração;» <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">fuente</a></blockquote>
+    <p class="muted">Motor: local · búsqueda: local-bm25 · citas descartadas: 0</p>
+    <p><strong>Para el abogado:</strong> ¿Esta configuración basta para acreditar que faltaron medidas de seguridad (art. 14 quinquies), aunque todavía no haya un incidente?</p>
+  </details>
+</article>
+<article class="card">
+  <header><h3>Agente anthropic.claude_code: all project mcp enabled (medium)</h3><span class="tag">Sigue abierto</span></header>
+  <code class="loc">lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json</code>
+  <pre>enableAllProjectMcpServers</pre>
+  
+  <details><summary>Por qué: 0 cita(s) verificada(s) contra el texto oficial</summary>
+    
+    <p class="muted">Motor: local · búsqueda: local-bm25 · citas descartadas: 0</p>
+    <p><strong>Para el abogado:</strong> </p>
+  </details>
+</article>
+<article class="card">
+  <header><h3>Agente anthropic.claude_code: unpinned mcp package (low)</h3><span class="tag">Sigue abierto</span></header>
+  <code class="loc">lorenzoampuero/vigia-demo-clinica-andes:.claude/settings.json</code>
+  <pre>base-pacientes: @modelcontextprotocol/server-postgres</pre>
+  
+  <details><summary>Por qué: 0 cita(s) verificada(s) contra el texto oficial</summary>
+    
+    <p class="muted">Motor: local · búsqueda: local-bm25 · citas descartadas: 0</p>
+    <p><strong>Para el abogado:</strong> </p>
+  </details>
+</article>
+<p class="muted">Vigía calcula la exposición máxima que permite la ley con el texto oficial (EUR-Lex, LeyChile, Planalto). La calificación final la hace la autoridad y la revisa el abogado.</p>
+</main></body></html>

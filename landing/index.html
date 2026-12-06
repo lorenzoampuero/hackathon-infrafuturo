@@ -77,6 +77,10 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,sele
 .doc td,.doc th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule)}.doc th{color:var(--mute);font-weight:600}.doc .n{text-align:right;white-space:nowrap}
 blockquote{margin:0;padding:12px 14px;background:var(--panel);border:1px solid var(--rule);font-size:13px;border-radius:10px}
 .okl{color:var(--ok);font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.pill.mute{background:var(--panel);color:var(--mute)}
+.ibody{padding:16px 18px 18px;display:grid;gap:12px}
+.ibody table{border-collapse:collapse;width:100%;font-size:13px}.ibody td,.ibody th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule)}.ibody th{color:var(--mute);font-weight:600}
+.where-list{display:grid;border-top:1px solid var(--rule)}.where-list .row{padding:10px 2px;border-bottom:1px solid var(--rule);font-size:14px}
 .note{font-size:13px;color:var(--mute)}.doc .ctas a:not(.btn){min-height:44px;display:inline-flex;align-items:center}
 .laws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:36px}
 .law{border-top:3px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:6px}
@@ -109,7 +113,7 @@ footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13p
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="x" viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol></svg>
 
 <header class="top"><div class="in wrap"><a class="brand" href="#"><i></i>Vigía</a>
-<nav class="links" aria-label="Secciones"><a href="#producto">Producto</a><a href="#demo">Demo</a><a href="#leyes">Leyes</a><a href="#precios">Precios</a><a class="rep" href="reporte.html">Reporte real</a><a class="cta" href="#contacto">Pedir demo</a></nav></div></header>
+<nav class="links" aria-label="Secciones"><a href="#producto">Producto</a><a href="#demo">Demo</a><a href="#agente">Agente</a><a href="#leyes">Leyes</a><a href="#precios">Precios</a><a class="rep" href="reporte.html">Reporte real</a><a class="cta" href="#contacto">Pedir demo</a></nav></div></header>
 
 <main>
 <section class="band" style="border-top:0"><div class="wrap hero">
@@ -120,7 +124,7 @@ footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13p
       <a class="btn" href="#contacto">Pedir demo</a>
       <a class="btn line" href="reporte.html">Ver reporte real (Clínica Andes)</a>
     </div>
-    <div class="proof"><span><i class="ck"></i>Probado con Mistral y Croma reales</span><span><i class="ck"></i>Check en GitHub Actions</span><span><i class="ck"></i>Nunca guarda el dato</span></div>
+    <div class="proof"><span><i class="ck"></i>Probado con Mistral y Croma reales</span><span><i class="ck"></i>Check en GitHub Actions</span><span><i class="ck"></i>Abre issues solo</span><span><i class="ck"></i>Nunca guarda el dato</span></div>
   </div>
   <div class="term" role="img" aria-label="Sesión de Claude Code: Vigía bloquea un prompt con un RUT ficticio, niega un envío externo y pide confirmar una escritura">
     <div class="bar"><span></span><span></span><span></span><b>claude · clinica-andes</b></div>
@@ -143,7 +147,7 @@ footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13p
 
 <section class="band tint" id="producto"><div class="wrap">
   <div class="head"><h2>Del prompt al expediente, sin que nadie lo pida</h2>
-  <p class="lede">Dos piezas que se instalan una vez y corren solas: <b>Guardia</b> en el computador de cada dev y <b>Patrulla</b> en GitHub.</p></div>
+  <p class="lede">Se instala una vez y corre sola: <b>Guardia</b> en el computador de cada dev, <b>Patrulla</b> en GitHub y un <a href="#agente">agente de fondo</a> que decide y abre los issues.</p></div>
   <div class="flow">
     <div class="step"><span class="who">Guardia, en Claude Code</span><b>Frena el dato</b><p>Bloquea el prompt o niega el envío antes de que salga.</p></div>
     <div class="step"><span class="who">Patrulla, en GitHub</span><b>Revisa cada PR</b><p>Check en rojo solo si el PR agrega algo con multa.</p></div>
@@ -200,7 +204,40 @@ footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13p
   </div>
 </div></section>
 
-<section class="band tint" id="leyes"><div class="wrap">
+<section class="band tint" id="agente"><div class="wrap">
+  <div class="head"><h2>Más que un chat: trabaja solo</h2>
+  <p class="lede">Nadie le escribe «revisa esto». Un agente de fondo se despierta con un webhook de GitHub, con lo que frena Guardia o con algo inusual, decide con Mistral qué hacer y abre el issue. En cada patrulla arma además el registro de IA del repo.</p></div>
+  <div class="demo">
+    <div class="gh">
+      <div class="hd"><span class="pill ok">Abierto</span><div><b>[Vigía] Actividad inusual: 3 datos personales frenados en una sesión</b><br><span class="note">Abierto por el agente de Vigía · etiqueta <code>vigia</code> · issue #3 del repo de demo</span></div></div>
+      <div class="ibody">
+        <p><b>Lectura del agente</b> <span class="note">(Mistral, prioridad alta)</span>: 3 intentos de sacar RUT y CPF en menos de 10 minutos en la misma sesión de Claude Code. Revisar quién los pidió y si el agente tiene más acceso del necesario.</p>
+        <table><thead><tr><th>Dónde</th><th>Qué hizo Guardia</th><th>Dato</th></tr></thead><tbody>
+          <tr><td>Prompt</td><td><span class="pill red">Bloqueado</span></td><td>RUT·CL</td></tr>
+          <tr><td>Bash · curl</td><td><span class="pill red">Envío negado</span></td><td>RUT·CL</td></tr>
+          <tr><td>WebFetch</td><td><span class="pill red">Envío negado</span></td><td>CPF·BR</td></tr></tbody></table>
+        <p class="note">Leyes: Ley 21.719 y LGPD. El issue no trae ningún dato: solo tipo, país y huella. Si vuelve a pasar, reutiliza el mismo issue en vez de abrir otro.</p>
+      </div>
+    </div>
+    <div class="doc">
+      <span class="id">Registro de IA · vigia-demo-clinica-andes</span>
+      <h3>2 sistemas de IA de riesgo alto, Guardia no instalada</h3>
+      <table><thead><tr><th>Sistema</th><th>Por qué</th><th class="n">Riesgo</th></tr></thead><tbody>
+        <tr><td>Claude Code<br><code>.claude/settings.json</code></td><td>Corre sin pedir permiso y puede ejecutar cualquier comando</td><td class="n"><span class="pill red">Alto</span></td></tr>
+        <tr><td>MCP base-pacientes<br><code>.mcp.json</code></td><td>Acceso directo a Postgres de producción, con contraseña (guardada como ****)</td><td class="n"><span class="pill red">Alto</span></td></tr></tbody></table>
+      <p class="note">Agentes, servidores MCP, SDKs y modelos del repo, con sus permisos: el inventario que piden el AI Act y la Ley 21.719 para documentar tratamientos.</p>
+      <div class="where-list" aria-label="Dónde vive Vigía">
+        <div class="row"><span>GitHub: check en cada PR, patrulla diaria y webhooks</span><span class="pill ok">Funciona</span></div>
+        <div class="row"><span>GitLab: merge requests y patrulla programada</span><span class="pill amb">Plantilla</span></div>
+        <div class="row"><span>AWS y Azure</span><span class="pill mute">Próximamente</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="rule"><p class="big">La IA prioriza y redacta;<br>la multa la fijan las reglas.</p>
+  <p>Mistral decide si abrir un issue, avisar o solo registrar, y puede subir la urgencia, nunca bajarla de lo que exigen las reglas. Todo lo que ve el modelo va enmascarado. Sin llave de modelo, decide con reglas.</p></div>
+</div></section>
+
+<section class="band" id="leyes"><div class="wrap">
   <div class="head"><h2>Leyes cubiertas</h2><p class="lede">La multa máxima que fija cada ley, con su artículo.</p></div>
   <div class="laws">
     <div class="law"><b>Ley 21.719</b><span class="amt">20.000 UTM</span><span>Chile · art. 35 · exigible desde el 15-10-2027</span></div>
@@ -219,10 +256,10 @@ footer{padding:32px max(5vw,16px);border-top:1px solid var(--rule);font-size:13p
       <ul><li><i class="ck"></i>Guardia en Claude Code</li><li><i class="ck"></i>Patrulla de 1 repo</li><li><i class="ck"></i>Reporte local</li></ul>
       <a class="btn line" href="#instalar">Instalar desde el repo</a></div>
     <div class="price"><h3>Pyme</h3><div class="amt">US$ 290 <small>/mes</small></div><div class="per">hasta 10 devs · ≈ US$ 29 por dev</div>
-      <ul><li><i class="ck"></i>Guardia para todo el equipo</li><li><i class="ck"></i>Check en cada PR</li><li><i class="ck"></i>Citas con Mistral y Croma</li><li><i class="ck"></i>Expediente y memo</li></ul>
+      <ul><li><i class="ck"></i>Guardia para todo el equipo</li><li><i class="ck"></i>Check en cada PR</li><li><i class="ck"></i>Citas con Mistral y Croma</li><li><i class="ck"></i>Registro de IA</li><li><i class="ck"></i>Expediente y memo</li></ul>
       <a class="btn line" href="#contacto">Pedir demo</a></div>
     <div class="price main"><span class="badge">Recomendado</span><h3>Empresa</h3><div class="amt">US$ 990 <small>/mes</small></div><div class="per">hasta 40 devs · ≈ US$ 25 por dev</div>
-      <ul><li><i class="ck"></i>Todo lo de Pyme</li><li><i class="ck"></i>Varias organizaciones de GitHub</li><li><i class="ck"></i>Expediente para Skyward</li><li><i class="ck"></i>Historial de patrullas</li></ul>
+      <ul><li><i class="ck"></i>Todo lo de Pyme</li><li><i class="ck"></i>Agente de fondo y patrulla diaria con issues</li><li><i class="ck"></i>Varias organizaciones de GitHub</li><li><i class="ck"></i>Expediente para Skyward</li><li><i class="ck"></i>Historial de patrullas</li></ul>
       <a class="btn" href="#contacto">Pedir demo</a></div>
     <div class="price"><h3>Corporativo</h3><div class="amt">US$ 25.000 <small>/año</small></div><div class="per">desde · más de 40 devs</div>
       <ul><li><i class="ck"></i>Todo lo de Empresa</li><li><i class="ck"></i>Reglas y leyes a medida</li><li><i class="ck"></i>Soporte prioritario</li></ul>

@@ -25,7 +25,8 @@ import { formatMoney, type CompanyProfile } from "./fines";
 import { scanRepo } from "./patrol/scan";
 import { fetchGithubRepoFromEnv, githubTokens, readLocalDir } from "./patrol/sources";
 import { actOnReport, startAgent, type AgentCtx } from "./agent";
-import { chatProvidersFromEnv, mistralChat } from "./legal/providers";
+import { chatProvidersFromEnv, mistralChat, type ChatProvider } from "./legal/providers";
+import { GUION, runDemoChecks } from "./demo";
 import { buildReport, legalEngineFromEnv, loadPrevious, officialFromEnv, saveReport, type PatrolReport } from "./run";
 import { lawyerMemo, skywardEvidence } from "./expediente";
 import { renderReport } from "./report-html";
@@ -53,14 +54,18 @@ function saveRegistro(r: RegistroIA): RegistroIA {
   return r;
 }
 
+/** Triage: Mistral rápido primero; con VIGIA_AGENT_IA=inkling, Inkling 2 Mini (Velum Labs) va primero. */
+function agentProviders(): ChatProvider[] {
+  const fast = process.env.MISTRAL_API_KEY ? [mistralChat(process.env.MISTRAL_API_KEY.trim(), fetch, process.env.VIGIA_AGENT_MODEL?.trim() || "mistral-small-latest")] : [];
+  const rest = chatProvidersFromEnv().filter((p) => p.name !== "mistral");
+  const list = [...fast, ...rest];
+  if (process.env.VIGIA_AGENT_IA?.trim() === "inkling") list.sort((a, b) => Number(b.name === "inkling") - Number(a.name === "inkling"));
+  return list;
+}
+
 function agentCtx(company: CompanyProfile, issueRepo?: string): AgentCtx {
   return {
-    // Triage: Mistral rápido (VIGIA_AGENT_MODEL, por defecto mistral-small-latest); luego los demás proveedores.
-    work, company, issueRepo, tokens: githubTokens(),
-    providers: [
-      ...(process.env.MISTRAL_API_KEY ? [mistralChat(process.env.MISTRAL_API_KEY.trim(), fetch, process.env.VIGIA_AGENT_MODEL?.trim() || "mistral-small-latest")] : []),
-      ...chatProvidersFromEnv().filter((p) => p.name !== "mistral"),
-    ],
+    work, company, issueRepo, tokens: githubTokens(), providers: agentProviders(),
     maxIssues: flag("--max-issues") ? Number(flag("--max-issues")) : 5,
     log: (l) => console.log(`  ${new Date().toISOString().slice(11, 19)} ${l}`),
   };
@@ -197,6 +202,22 @@ async function main() {
       await new Promise(() => {});
       break;
     }
+    case "demo": {
+      const repo = flag("--repo") ?? process.env.VIGIA_REPO?.trim() ?? "lorenzoampuero/vigia-demo-clinica-andes";
+      const dir = resolve(flag("--dir") ?? positional[0] ?? work);
+      console.log(`Revisión antes del pitch · proyecto de Claude Code: ${dir} · repo: ${repo}\n`);
+      const checks = await runDemoChecks({ dir, repo, guardiaScript: join(here, "vigia-guardia.mjs"), tokens: githubTokens() });
+      const icon = { ok: "[ OK ]", ojo: "[ OJO]", falla: "[FALLA]" } as const;
+      for (const c of checks) {
+        console.log(`${icon[c.estado]} ${c.que}: ${c.detalle}`);
+        if (c.arreglo && c.estado !== "ok") console.log(`         arreglo: ${c.arreglo}`);
+      }
+      const bad = checks.filter((c) => c.estado === "falla").length;
+      console.log(bad ? `\n${bad} cosa(s) por arreglar antes de la demo.` : "\nTodo listo para la demo.");
+      console.log(`\nGuion en vivo (menos de 1 minuto):\n${GUION.map((l) => `  ${l}`).join("\n")}`);
+      if (bad) process.exitCode = 1;
+      break;
+    }
     case "registro": {
       const dir = flag("--dir");
       let repo: string, files;
@@ -236,7 +257,7 @@ async function main() {
       break;
     }
     default:
-      console.log("Uso: vigia <install|uninstall|evidence|patrol|registro|agent|expediente|report>");
+      console.log("Uso: vigia <install|uninstall|evidence|patrol|registro|agent|demo|expediente|report>");
   }
 }
 

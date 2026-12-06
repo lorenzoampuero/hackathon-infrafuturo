@@ -6,7 +6,7 @@
 export type Fetch = typeof fetch;
 
 export interface ChatProvider {
-  name: "mistral" | "anthropic" | "deepseek";
+  name: "mistral" | "inkling" | "anthropic" | "deepseek";
   /** Devuelve el texto de la respuesta; se le pide JSON. */
   json(system: string, user: string): Promise<string>;
 }
@@ -82,11 +82,41 @@ export function deepseekChat(key: string, f: Fetch = fetch): ChatProvider {
   };
 }
 
+/** Saca el primer objeto JSON de una respuesta que puede traer texto alrededor. */
+export function firstJson(text: string): string {
+  const s = text.indexOf("{"), e = text.lastIndexOf("}");
+  return s >= 0 && e > s ? text.slice(s, e + 1) : text;
+}
+
+/**
+ * Inkling 2 Mini vía la API de Velum Labs (organizadores de la hackathon), compatible con OpenAI.
+ * No se pide response_format (no todos los servidores lo aceptan): se pide JSON en el texto.
+ */
+export function inklingChat(key: string, baseUrl: string, f: Fetch = fetch, model = env("INKLING_MODEL") ?? "inkling-2-mini"): ChatProvider {
+  return {
+    name: "inkling",
+    async json(system, user) {
+      const r = await postJson(f, `${baseUrl.replace(/\/$/, "")}/chat/completions`, { Authorization: `Bearer ${key}` }, {
+        model, temperature: 0,
+        messages: [{ role: "system", content: `${system}\nResponde solo con el objeto JSON, sin texto alrededor.` }, { role: "user", content: user }],
+      });
+      return firstJson(textOf(r.choices?.[0]?.message?.content));
+    },
+  };
+}
+
+export function inklingFromEnv(f: Fetch = fetch): ChatProvider | null {
+  const k = env("INKLING_API_KEY"), u = env("INKLING_BASE_URL");
+  return k && u ? inklingChat(k, u, f) : null;
+}
+
 /** Los proveedores que tienen llave en el entorno, en orden de preferencia. */
 export function chatProvidersFromEnv(f: Fetch = fetch): ChatProvider[] {
   const out: ChatProvider[] = [];
   const m = env("MISTRAL_API_KEY"), a = env("ANTHROPIC_API_KEY"), d = env("DEEPSEEK_API_KEY");
   if (m) out.push(mistralChat(m, f));
+  const ink = inklingFromEnv(f);
+  if (ink) out.push(ink);
   if (a) out.push(anthropicChat(a, f));
   if (d) out.push(deepseekChat(d, f));
   return out;

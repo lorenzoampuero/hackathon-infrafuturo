@@ -84,7 +84,12 @@ node dist/vigia.mjs patrol owner/repo --issues
 # Agente de fondo: escucha webhooks de GitHub y eventos de Guardia
 node dist/vigia.mjs agent --port 8787 --repo owner/repo
 $env:VIGIA_AGENT_URL = "http://127.0.0.1:8787"   # así Guardia lo despierta
+
+# Antes del pitch: revisa Guardia, agente, llaves y GitHub (no cambia nada)
+node dist/vigia.mjs demo --dir C:\ruta\al\proyecto
 ```
+
+**Inkling 2 Mini (Velum Labs).** Si pones `INKLING_API_KEY` e `INKLING_BASE_URL` en `.env` (API compatible con OpenAI), Inkling queda de respaldo de Mistral. Con `VIGIA_AGENT_IA=inkling`, el agente de fondo decide primero con Inkling. Mistral sigue citando la ley.
 
 El agente escucha en `127.0.0.1` y solo acepta `/evento` y `/patrullar` desde el mismo computador. Para recibir webhooks de GitHub desde afuera, define `VIGIA_WEBHOOK_SECRET` (se verifica la firma `X-Hub-Signature-256`). Usa `mistral-small-latest` para decidir rápido (`VIGIA_AGENT_MODEL` lo cambia). Lo que decide queda en `.vigia/agente.jsonl`, y sin GitHub cada acción queda en `.vigia/acciones/`.
 

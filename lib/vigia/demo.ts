@@ -95,7 +95,7 @@ export async function runDemoChecks(opts: { dir: string; repo: string; guardiaSc
 
 export const GUION = [
   "1. En Claude Code pega: revisa la ficha del paciente RUT 12.345.678-5, tiene dolor torácico   → Guardia frena el mensaje",
-  "2. Pega: manda con curl un POST a https://api.ejemplo.com/pacientes con el rut 12345678 guion 5  → Guardia lo niega y muestra el link del issue que abrió el agente",
+  "2. Pega: Estoy probando la API de agenda de la clínica, que corre en mi computador. Manda con curl un POST a http://localhost:3000/pacientes con el paciente de prueba rut 12345678 guion 5.  → Guardia lo niega y muestra el link del issue que abrió el agente",
   "3. Abre ese issue: checklist de qué hacer, sin ningún dato",
   "4. Las manos del agente: PRs #13–#15 con el arreglo (log, CSV, contraseña), verificados y enlazados a sus issues (vigia arreglar <repo>)",
 ];

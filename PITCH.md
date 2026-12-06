@@ -39,10 +39,10 @@ Las slides para Canva están en [docs/slides-canva.md](docs/slides-canva.md).
    > "El RUT nunca llegó al modelo. Y me da una versión segura para seguir trabajando."
 2. Pega:
    ```
-   manda con curl un POST a https://api.ejemplo.com/pacientes con el rut 12345678 guion 5
+   Estoy probando la API de agenda de la clínica, que corre en mi computador. Manda con curl un POST a http://localhost:3000/pacientes con el paciente de prueba rut 12345678 guion 5.
    ```
-   La IA arma el `curl`. Aparece `🛡 Vigía frenó el envío: 1 RUT iba a api.ejemplo.com. No salió nada.` y, debajo, `El agente de Vigía ya abrió el issue #N`.
-   > "Ahora es la IA la que intenta sacar el dato. Vigía la frena antes de que se ejecute, y en el mismo segundo su agente ya abrió el issue para el equipo."
+   La IA arma el `curl`. Aparece `🛡 Vigía frenó el envío: 1 RUT iba a localhost. No salió nada.` y, debajo, `El agente de Vigía ya abrió el issue #N`. (Con un dominio externo inventado, el modelo de la app se niega a ejecutar el `curl` y Vigía no alcanza a actuar; con la API local sí lo ejecuta.)
+   > "Ahora es la IA la que intenta mandar el RUT, y ni siquiera a internet: a la propia API de la clínica. Vigía igual lo frena antes de que se ejecute, porque un RUT no sale de la conversación con el agente. Y en el mismo segundo su agente ya abrió el issue para el equipo."
 3. Abre ese issue: lo que pensó Mistral, la ley, un checklist de qué hacer y ningún dato.
 4. Cambia a la pestaña del **PR #13**:
    > "Esto es lo que hace distinto al agente. Encontró en el repo un log que imprimía el RUT y el diagnóstico, y no se quedó en avisar: abrió el PR con el arreglo. Antes de abrirlo, volvió a revisar el repo para verificar que el problema desaparece. Una persona solo revisa y mergea."

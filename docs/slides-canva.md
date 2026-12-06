@@ -5,7 +5,7 @@ Pensadas para hablar encima en 3 minutos, no para leer. Poco texto, letra grande
 ## Capturas que tienes que tomar antes
 
 1. **Freno del mensaje:** la terminal con `🛡 Vigía frenó tu mensaje: traía 1 RUT. El modelo no lo vio.`
-2. **Freno del envío con el link:** `🛡 Vigía frenó el envío: 1 RUT iba a api.ejemplo.com…` y `El agente de Vigía ya abrió el issue #N`.
+2. **Freno del envío con el link:** `🛡 Vigía frenó el envío: 1 RUT iba a localhost…` y `El agente de Vigía ya abrió el issue #N`.
 3. **El issue en GitHub:** título, "Lectura del agente" y el checklist "Qué hacer".
 4. **El PR #13:** el diff de una línea (`${paciente.rut}` → `[rut omitido]`) y "Verificado".
 5. **La terminal del agente:** `INTENTO DE ENVÍO → ABRE ISSUE` con lo que pensó Mistral.

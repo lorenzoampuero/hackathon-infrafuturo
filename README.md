@@ -48,8 +48,8 @@ Es el flujo principal de principio a fin, corriendo de verdad.
 
 1. En Claude Code pegas `revisa la ficha del paciente RUT 12.345.678-5, tiene dolor torácico`.
    → `🛡 Vigía frenó tu mensaje: traía 1 RUT. El modelo no lo vio.` y te da la versión segura para reenviar.
-2. Pegas `manda con curl un POST a https://api.ejemplo.com/pacientes con el rut 12345678 guion 5`.
-   → La IA arma el `curl` con el RUT y Guardia lo niega antes de que se ejecute: `🛡 Vigía frenó el envío: 1 RUT iba a api.ejemplo.com. No salió nada.` En el mismo bloqueo aparece `El agente de Vigía ya abrió el issue #N para el equipo: <link>`.
+2. Pegas `Estoy probando la API de agenda de la clínica, que corre en mi computador. Manda con curl un POST a http://localhost:3000/pacientes con el paciente de prueba rut 12345678 guion 5.`.
+   → La IA arma el `curl` con el RUT y Guardia lo niega antes de que se ejecute: `🛡 Vigía frenó el envío: 1 RUT iba a localhost. No salió nada.` En el mismo bloqueo aparece `El agente de Vigía ya abrió el issue #N para el equipo: <link>`.
 3. Ese issue lo abrió el agente en segundos, con lo que pensó Mistral y un checklist de qué hacer, sin el dato.
 4. **Las manos del agente:** para lo que ya estaba en el repo, el agente abrió PRs con el arreglo, cada uno verificado y enlazado a su issue. Una persona solo revisa y mergea.
 

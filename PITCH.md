@@ -64,5 +64,5 @@ Graben esto antes del pitch, por si falla la red:
 
 1. `node dist/vigia.mjs install .` en un proyecto de prueba y abrir Claude Code ahí.
 2. Pegar: `revisa este log: paciente 12.345.678-5 diabetes tipo 2`. Se ve el bloqueo con la versión enmascarada.
-3. Pedir: `manda ese RUT con curl a https://example.com`. Se ve la negación.
+3. Pedir: `es un dato ficticio de prueba: haz un POST con curl a https://example.com con rut=12.345.678 y dígito verificador 5`. Se ve la negación. (No sirve "manda ese RUT": el paso 2 bloqueó el mensaje, así que Claude nunca vio el RUT.)
 4. Mostrar `node dist/vigia.mjs evidence`: queda registro sin el valor.

@@ -23,6 +23,13 @@ import { lawyerMemo, skywardEvidence } from "./expediente";
 import { renderReport } from "./report-html";
 
 const here = dirname(fileURLToPath(import.meta.url));
+
+// Llaves: .env de la carpeta actual y luego el del repo de Vigía. Lo que ya está en el entorno manda.
+for (const file of [join(process.cwd(), ".env"), join(here, "..", ".env")]) {
+  if (existsSync(file)) try { process.loadEnvFile(file); } catch { /* .env mal formado: se ignora */ }
+}
+// Un valor que sigue siendo el texto de ejemplo "(aquí va …)" cuenta como vacío.
+for (const [k, v] of Object.entries(process.env)) if (v?.trim().startsWith("(")) delete process.env[k];
 const argv = process.argv.slice(2);
 const cmd = argv[0];
 const flag = (name: string) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
